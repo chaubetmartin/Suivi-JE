@@ -1,5 +1,5 @@
-const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+const tabs = Array.from(document.querySelectorAll('.tabs > .tab'));
+const panels = Array.from(document.querySelectorAll('.services-layout > .content-card'));
 
 function selectTab(tab) {
   tabs.forEach((item) => {
@@ -36,8 +36,76 @@ tabs.forEach((tab, index) => {
   });
 });
 
-document.querySelectorAll('.action-btn[data-url]').forEach((button) => {
-  button.addEventListener('click', () => {
-    window.location.href = button.dataset.url;
+document.querySelectorAll('.member-actions').forEach((tabList) => {
+  const servicePanel = tabList.closest('.content-card');
+  const memberTabs = Array.from(tabList.querySelectorAll('.action-btn'));
+  const memberPanels = [];
+
+  tabList.setAttribute('role', 'tablist');
+  tabList.setAttribute('aria-label', `Membres de ${servicePanel.querySelector('h2').textContent.trim()}`);
+  tabList.setAttribute('aria-orientation', 'horizontal');
+
+  const memberPanelContainer = document.createElement('div');
+  memberPanelContainer.className = 'member-panels';
+  tabList.after(memberPanelContainer);
+
+  memberTabs.forEach((tab, index) => {
+    const panelId = `${servicePanel.id}-member-${index + 1}`;
+    const isSelected = index === 0;
+    const memberPanel = document.createElement('div');
+
+    tab.id = `${panelId}-tab`;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', panelId);
+    tab.setAttribute('aria-selected', String(isSelected));
+    tab.tabIndex = isSelected ? 0 : -1;
+
+    memberPanel.id = panelId;
+    memberPanel.className = 'member-panel';
+    memberPanel.setAttribute('role', 'tabpanel');
+    memberPanel.setAttribute('aria-labelledby', tab.id);
+    memberPanel.tabIndex = 0;
+    memberPanel.hidden = !isSelected;
+
+    const heading = document.createElement('h3');
+    heading.textContent = tab.textContent.trim();
+
+    const content = document.createElement('p');
+    content.textContent = 'Le contenu de ce sous-onglet peut être ajouté ici.';
+
+    memberPanel.append(heading, content);
+    memberPanelContainer.appendChild(memberPanel);
+    memberPanels.push(memberPanel);
+
+    tab.addEventListener('click', () => {
+      servicePanel.classList.add('has-selected-member');
+
+      memberTabs.forEach((item, itemIndex) => {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.tabIndex = selected ? 0 : -1;
+        memberPanels[itemIndex].hidden = !selected;
+      });
+    });
+
+    tab.addEventListener('keydown', (event) => {
+      let nextIndex;
+
+      if (event.key === 'ArrowRight') {
+        nextIndex = (index + 1) % memberTabs.length;
+      } else if (event.key === 'ArrowLeft') {
+        nextIndex = (index - 1 + memberTabs.length) % memberTabs.length;
+      } else if (event.key === 'Home') {
+        nextIndex = 0;
+      } else if (event.key === 'End') {
+        nextIndex = memberTabs.length - 1;
+      } else {
+        return;
+      }
+
+      event.preventDefault();
+      memberTabs[nextIndex].focus();
+      memberTabs[nextIndex].click();
+    });
   });
 });
