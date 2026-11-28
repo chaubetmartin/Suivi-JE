@@ -2,6 +2,8 @@ const tabs = Array.from(document.querySelectorAll('.tabs > .tab'));
 const panels = Array.from(document.querySelectorAll('.services-layout > .content-card'));
 
 function selectTab(tab) {
+  let selectedPanel;
+
   tabs.forEach((item) => {
     const isSelected = item === tab;
     item.setAttribute('aria-selected', String(isSelected));
@@ -9,8 +11,15 @@ function selectTab(tab) {
   });
 
   panels.forEach((panel) => {
+    panel.classList.remove('has-selected-member');
     panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+
+    if (!panel.hidden) {
+      selectedPanel = panel;
+    }
   });
+
+  selectedPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 tabs.forEach((tab, index) => {
