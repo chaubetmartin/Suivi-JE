@@ -7,6 +7,28 @@
   <title>Portail des services</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="assets/js/main.js" defer></script>
+
+  <style>body { display: none }</style>
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+  const supabase = createClient('https://izvlvnlfnjyevxmgspbb.supabase.co', 'sb_publishable_ZnYPjdhq2w8RpQLdZnZM6w_xkUNFWSa')
+
+  const { data } = await supabase.auth.getSession()
+  if (!data.session) {
+    location.replace('connexion.html')
+  } else {
+    document.body.style.display = 'block'
+  }
+
+  // Pour un bouton <button id="deconnexion"> dans votre page
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('deconnexion')?.addEventListener('click', async () => {
+      await supabase.auth.signOut()
+      location.replace('connexion.html')
+    })
+  })
+</script>
+
 </head>
 <body>
   <header class="site-header">
