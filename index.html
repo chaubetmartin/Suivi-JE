@@ -20,8 +20,8 @@
   } else {
     document.body.style.display = 'block'
     // --- Textes modifiables ---
-const { data: textes } = await supabase.from('textes').select('cle, contenu')
-document.querySelectorAll('[data-cle]').forEach(bloc => {
+  const { data: textes } = await supabase.from('textes').select('cle, contenu')
+  document.querySelectorAll('[data-cle]').forEach(bloc => {
   const t = textes?.find(x => x.cle === bloc.dataset.cle)
   if (t) bloc.textContent = t.contenu
   bloc.contentEditable = 'true'
@@ -35,7 +35,7 @@ document.querySelectorAll('[data-cle]').forEach(bloc => {
 })
 
 // --- Documents ---
-async function chargerDocs() {
+  async function chargerDocs() {
   const ul = document.getElementById('liste-docs')
   const { data } = await supabase.from('fichiers')
     .select('id, chemin_stockage').order('modifie_le', { ascending: false })
@@ -97,37 +97,30 @@ chargerDocs()
   </svg>
 </button>
 
-<body>
-  <h2 data-cle="titre">Mon titre</h2>
-  <p data-cle="intro">Texte par défaut, modifiable.</p>
-
-  <input type="file" id="fichier">
-  <ul id="liste-docs"></ul>
-</body>
 
   <header class="site-header">
     <a class="brand" href="#" aria-label="Accueil du portail">Portail interne</a>
   </header>
 
   <main class="page">
-    <h1>Bienvenue sur votre espace</h1>
-    <p class="page-intro">Sélectionnez un service pour accéder à son espace.</p>
+    <h1 data-cle="accueil-titre">Bienvenue sur votre espace</h1>
+    <p class="page-intro" data-cle="accueil-introduction">Sélectionnez un service pour accéder à son espace.</p>
 
     <div class="services-layout">
       <div class="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
-        <button class="tab" id="tab-marketing" type="button" role="tab" aria-selected="true" aria-controls="panel-marketing" tabindex="0">Marketing</button>
-        <button class="tab" id="tab-rh" type="button" role="tab" aria-selected="false" aria-controls="panel-rh" tabindex="-1">RH</button>
-        <button class="tab" id="tab-tresorerie" type="button" role="tab" aria-selected="false" aria-controls="panel-tresorerie" tabindex="-1">Trésorerie</button>
-        <button class="tab" id="tab-qualite" type="button" role="tab" aria-selected="false" aria-controls="panel-qualite" tabindex="-1">Qualité</button>
-        <button class="tab" id="tab-dsi" type="button" role="tab" aria-selected="false" aria-controls="panel-dsi" tabindex="-1">DSI</button>
-        <button class="tab" id="tab-commercial" type="button" role="tab" aria-selected="false" aria-controls="panel-commercial" tabindex="-1">Activités commerciales</button>
-        <button class="tab" id="tab-presidences" type="button" role="tab" aria-selected="false" aria-controls="panel-presidences" tabindex="-1">Présidences</button>
-        <button class="tab" id="tab-profil" type="button" role="tab" aria-selected="false" aria-controls="panel-profil" tabindex="-1">Général - Mon profil</button>
+        <button class="tab" id="tab-marketing" type="button" role="tab" aria-selected="true" aria-controls="panel-marketing" tabindex="0" data-cle="onglet-marketing">Marketing</button>
+        <button class="tab" id="tab-rh" type="button" role="tab" aria-selected="false" aria-controls="panel-rh" tabindex="-1" data-cle="onglet-rh">RH</button>
+        <button class="tab" id="tab-tresorerie" type="button" role="tab" aria-selected="false" aria-controls="panel-tresorerie" tabindex="-1" data-cle="onglet-tresorerie">Trésorerie</button>
+        <button class="tab" id="tab-qualite" type="button" role="tab" aria-selected="false" aria-controls="panel-qualite" tabindex="-1" data-cle="onglet-qualite">Qualité</button>
+        <button class="tab" id="tab-dsi" type="button" role="tab" aria-selected="false" aria-controls="panel-dsi" tabindex="-1" data-cle="onglet-dsi">DSI</button>
+        <button class="tab" id="tab-commercial" type="button" role="tab" aria-selected="false" aria-controls="panel-commercial" tabindex="-1" data-cle="onglet-commercial">Activités commerciales</button>
+        <button class="tab" id="tab-presidences" type="button" role="tab" aria-selected="false" aria-controls="panel-presidences" tabindex="-1" data-cle="onglet-presidences">Présidences</button>
+        <button class="tab" id="tab-profil" type="button" role="tab" aria-selected="false" aria-controls="panel-profil" tabindex="-1" data-cle="onglet-profil">Général - Mon profil</button>
       </div>
 
       <section class="content-card" id="panel-marketing" role="tabpanel" aria-labelledby="tab-marketing" tabindex="0">
-        <h2>Marketing</h2>
-        <p>Retrouvez ici les informations et ressources du service Marketing. </p>
+        <h2 data-cle="marketing-titre">Marketing</h2>
+        <p data-cle="marketing-description">Retrouvez ici les informations et ressources du service Marketing. </p>
         <div class="member-actions">
           <button class="action-btn" type="button" data-url="">Membre 1</button>
           <button class="action-btn" type="button" data-url="">Membre 2</button>
@@ -142,8 +135,8 @@ chargerDocs()
         </div>
       </section>
       <section class="content-card" id="panel-rh" role="tabpanel" aria-labelledby="tab-rh" tabindex="0" hidden>
-        <h2>RH</h2>
-        <p>Retrouvez ici les informations et ressources des ressources humaines.</p>
+        <h2 data-cle="rh-titre">RH</h2>
+        <p data-cle="rh-description">Retrouvez ici les informations et ressources des ressources humaines.</p>
         <div class="member-actions">
           <button class="action-btn" type="button" data-url="">Membre 1</button>
           <button class="action-btn" type="button" data-url="">Membre 2</button>
@@ -158,8 +151,8 @@ chargerDocs()
         </div>
       </section>
       <section class="content-card" id="panel-tresorerie" role="tabpanel" aria-labelledby="tab-tresorerie" tabindex="0" hidden>
-        <h2>Trésorerie</h2>
-        <p>Retrouvez ici les informations et ressources de la trésorerie.</p>
+        <h2 data-cle="tresorerie-titre">Trésorerie</h2>
+        <p data-cle="tresorerie-description">Retrouvez ici les informations et ressources de la trésorerie.</p>
         <div class="member-actions">
           <button class="action-btn" type="button" data-url="">Membre 1</button>
           <button class="action-btn" type="button" data-url="">Membre 2</button>
@@ -174,8 +167,8 @@ chargerDocs()
         </div>
       </section>
       <section class="content-card" id="panel-qualite" role="tabpanel" aria-labelledby="tab-qualite" tabindex="0" hidden>
-        <h2>Qualité</h2>
-        <p>Retrouvez ici les informations et ressources du service Qualité.</p>
+        <h2 data-cle="qualite-titre">Qualité</h2>
+        <p data-cle="qualite-description">Retrouvez ici les informations et ressources du service Qualité.</p>
         <div class="member-actions">
           <button class="action-btn" type="button" data-url="">Membre 1</button>
           <button class="action-btn" type="button" data-url="">Membre 2</button>
@@ -190,8 +183,8 @@ chargerDocs()
         </div>
       </section>
       <section class="content-card" id="panel-dsi" role="tabpanel" aria-labelledby="tab-dsi" tabindex="0" hidden>
-        <h2>DSI</h2>
-        <p>Retrouvez ici les informations et ressources de la direction des systèmes d’information.</p>
+        <h2 data-cle="dsi-titre">DSI</h2>
+        <p data-cle="dsi-description">Retrouvez ici les informations et ressources de la direction des systèmes d’information.</p>
         <div class="member-actions">
           <button class="action-btn" type="button" data-url="">Membre 1</button>
           <button class="action-btn" type="button" data-url="">Membre 2</button>
@@ -206,8 +199,8 @@ chargerDocs()
         </div>
       </section>
       <section class="content-card" id="panel-commercial" role="tabpanel" aria-labelledby="tab-commercial" tabindex="0" hidden>
-        <h2>Activités commerciales</h2>
-        <p>Retrouvez ici les informations et ressources des activités commerciales.</p>
+        <h2 data-cle="commercial-titre">Activités commerciales</h2>
+        <p data-cle="commercial-description">Retrouvez ici les informations et ressources des activités commerciales.</p>
         <div class="member-actions">
           <button class="action-btn" type="button" data-url="">Membre 1</button>
           <button class="action-btn" type="button" data-url="">Membre 2</button>
@@ -222,8 +215,8 @@ chargerDocs()
         </div>
       </section>
       <section class="content-card" id="panel-presidences" role="tabpanel" aria-labelledby="tab-presidences" tabindex="0" hidden>
-        <h2>Présidences</h2>
-        <p>Retrouvez ici les informations et ressources liées aux présidences.</p>
+        <h2 data-cle="presidences-titre">Présidences</h2>
+        <p data-cle="presidences-description">Retrouvez ici les informations et ressources liées aux présidences.</p>
         <div class="member-actions">
           <button class="action-btn" type="button" data-url="">Membre 1</button>
           <button class="action-btn" type="button" data-url="">Membre 2</button>
@@ -238,8 +231,8 @@ chargerDocs()
         </div>
       </section>
       <section class="content-card" id="panel-profil" role="tabpanel" aria-labelledby="tab-profil" tabindex="0" hidden>
-        <h2>Général - Mon profil</h2>
-        <p>Retrouvez ici les informations et ressources de votre profil.</p>
+        <h2 data-cle="profil-titre">Général - Mon profil</h2>
+        <p data-cle="profil-description">Retrouvez ici les informations et ressources de votre profil.</p>
         <div class="member-actions">
           <button class="action-btn" type="button" data-url="">Membre 1</button>
           <button class="action-btn" type="button" data-url="">Membre 2</button>
