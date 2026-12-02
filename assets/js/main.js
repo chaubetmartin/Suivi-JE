@@ -45,10 +45,16 @@ tabs.forEach((tab, index) => {
   });
 });
 
-document.querySelectorAll('.member-actions').forEach((tabList) => {
+// Construit (ou reconstruit) les sous-onglets "membres" d'un service.
+// Appelée au chargement, puis par poles.js quand la liste des membres change.
+function buildMemberTabs(tabList) {
   const servicePanel = tabList.closest('.content-card');
   const memberTabs = Array.from(tabList.querySelectorAll('.action-btn'));
   const memberPanels = [];
+
+  // Nettoie une éventuelle construction précédente
+  servicePanel.querySelector('.member-panels')?.remove();
+  servicePanel.classList.remove('has-selected-member');
 
   tabList.setAttribute('role', 'tablist');
   tabList.setAttribute('aria-label', `Membres de ${servicePanel.querySelector('h2').textContent.trim()}`);
@@ -117,4 +123,9 @@ document.querySelectorAll('.member-actions').forEach((tabList) => {
       memberTabs[nextIndex].click();
     });
   });
-});
+}
+
+document.querySelectorAll('.member-actions').forEach(buildMemberTabs);
+
+// Rend la fonction accessible à poles.js
+window.buildMemberTabs = buildMemberTabs;
