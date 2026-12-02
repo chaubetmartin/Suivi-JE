@@ -202,4 +202,12 @@ h1 {
   margin-left: 0.5rem; padding: 0.15rem 0.5rem; border: 1px solid #c0392b;
   border-radius: 0.3rem; background: #fff; color: #c0392b; cursor: pointer; font: inherit;
 }
+
+.choix-pole {
+  margin: 0 0.5rem 0.5rem 0;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #e0e6ef;
+  border-radius: 0.3rem;
+  font: inherit;
+}
 }
