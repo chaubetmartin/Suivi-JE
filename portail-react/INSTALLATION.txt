@@ -1,0 +1,26 @@
+PORTAIL INTERNE - VERSION REACT
+
+1. Dans le dossier de ton projet Vite React, installe Supabase :
+   npm install @supabase/supabase-js
+
+2. Copie App.jsx, App.css et supabase.js dans le dossier src/ (remplace App.jsx et App.css existants).
+
+3. Crée un fichier .env à la racine du projet (au même niveau que package.json).
+   Copie le contenu de .env.example et remplace les valeurs par l'URL et la clé publishable de TON projet Supabase.
+
+4. Vérifie que src/main.jsx importe bien ./index.css ou ./App.css via App.jsx.
+   Tu peux garder index.css, mais supprime les styles de démonstration Vite qui pourraient gêner.
+
+5. Dans Supabase > Authentication > URL Configuration, configure l'URL de ton site local
+   (par exemple http://localhost:5173) comme URL autorisée de redirection.
+
+6. Lance :
+   npm run dev
+
+IMPORTANT :
+- Cette version remplace l'ancien code DOM impératif par des composants et états React.
+- Les tables Supabase attendues sont : profils, poles, adhesions, textes, fichiers.
+- Le bucket Storage attendu s'appelle : documents.
+- Les politiques RLS et Storage doivent autoriser uniquement les actions prévues pour les utilisateurs connectés.
+- Vérifie que la table fichiers accepte id_utilisateur et chemin_stockage. Si id_utilisateur est rempli automatiquement par un trigger, adapte l'insert dans App.jsx.
+- La clé publishable/anon peut être utilisée côté navigateur avec des politiques RLS strictes. Ne mets jamais une clé service_role dans le frontend.
