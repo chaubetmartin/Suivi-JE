@@ -9,7 +9,7 @@ export async function activerPoles(supabase, session) {
     .from('profils').select('nom_prenom').eq('id', user.id).maybeSingle()
 
   if (!monProfil?.nom_prenom) {
-    const nom = prompt('Quel nom afficher sur votre bouton membre ?')
+    const nom = prompt('Comment voulez-vous être appelé ?')
     if (nom && nom.trim()) {
       await supabase.from('profils').upsert({ id: user.id, nom_prenom: nom.trim() })
     }
@@ -65,7 +65,7 @@ export async function activerPoles(supabase, session) {
       bouton.onclick = async () => {
         const { error } = dejaMembre
           ? await supabase.from('adhesions').delete().eq('pole_id', pole.id).eq('user_id', user.id)
-          : await supabase.from('adhesions').insert({ pole_id: pole.id })
+          : await supabase.from('adhesions').insert({ pole_id: pole.id, user_id: user.id })
         if (error) return alert('Action impossible : ' + error.message)
         charger()
       }
