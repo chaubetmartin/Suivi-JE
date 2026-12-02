@@ -50,7 +50,7 @@
 
       // --- Pôles, membres et leurs fichiers (fichier poles.js) ---
       try {
-        const { activerPoles } = await import('./poles.js')
+        const { activerPoles } = await import('./poles.js?v=2')
         await activerPoles(supabase, data.session)
       } catch (err) {
         console.error('Pôles indisponibles :', err)

@@ -194,4 +194,12 @@ h1 {
   .tab {
     padding: 0.55rem 0.65rem;
   }
+
+.fichiers-membre { margin-top: 1rem; }
+.depot { display: block; margin-bottom: 0.75rem; font-weight: 600; }
+.liste-fichiers { margin: 0; padding-left: 1.2rem; line-height: 1.9; }
+.supprimer-fichier {
+  margin-left: 0.5rem; padding: 0.15rem 0.5rem; border: 1px solid #c0392b;
+  border-radius: 0.3rem; background: #fff; color: #c0392b; cursor: pointer; font: inherit;
+}
 }
