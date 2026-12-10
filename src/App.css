@@ -89,3 +89,6 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
   .site-header { align-items: flex-start; }
   .header-right { flex-direction: column; align-items: flex-end; gap: .4rem; }
 }
+
+.brand-sub { margin-left: .4rem; font-weight: 400; opacity: .8; font-size: .95rem; }
+.login-brand { margin: 0 0 .25rem; color: #1b5db3; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: .85rem; }

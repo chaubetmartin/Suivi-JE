@@ -1,0 +1,91 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../supabase";
+import { SERVICES } from "../services";
+import ProfileNameForm from "./ProfileNameForm";
+import ServicePanel from "./ServicePanel";
+
+export default function Portal({ session, onLogout }) {
+  const userId = session.user.id;
+  const [activeService, setActiveService] = useState(SERVICES[0].id);
+  const [profileName, setProfileName] = useState("");
+  const [texts, setTexts] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [savingKey, setSavingKey] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    async function initialize() {
+      const [{ data: profile }, { error: polesError }, { data: rows, error: textsError }] = await Promise.all([
+        supabase.from("profils").select("nom_prenom").eq("id", userId).maybeSingle(),
+        supabase.from("poles").upsert(
+          SERVICES.map((s) => ({ cle: s.id, nom: s.label })),
+          { onConflict: "cle", ignoreDuplicates: true }
+        ),
+        supabase.from("textes").select("cle, contenu"),
+      ]);
+      if (polesError) console.error("Préparation des services :", polesError.message);
+      if (textsError) console.error("Chargement des textes :", textsError.message);
+      if (!alive) return;
+      setProfileName(profile?.nom_prenom || "");
+      setTexts(Object.fromEntries((rows || []).map((r) => [r.cle, r.contenu])));
+      setLoading(false);
+    }
+    initialize();
+    return () => { alive = false; };
+  }, [userId]);
+
+  async function saveText(key, value) {
+    if ((texts[key] ?? null) === value) return;
+    setSavingKey(key);
+    const { error } = await supabase.from("textes").upsert(
+      { cle: key, contenu: value, modifie_le: new Date().toISOString() },
+      { onConflict: "cle" }
+    );
+    if (error) window.alert("Enregistrement impossible : " + error.message);
+    else setTexts((current) => ({ ...current, [key]: value }));
+    setSavingKey("");
+  }
+
+  if (loading) return <p className="loading">Chargement du portail…</p>;
+  if (!profileName) return <ProfileNameForm userId={userId} onSaved={setProfileName} />;
+
+  const titleKey = "accueil-titre";
+  const introKey = "accueil-introduction";
+
+  return (
+    <>
+      <header className="site-header">
+        <a className="brand" href="#accueil">N7 Consulting <span className="brand-sub">Portail interne</span></a>
+        <div className="header-right">
+          <span className="connected-name">{profileName}</span>
+          <button className="logout-button" onClick={onLogout}>Déconnexion</button>
+        </div>
+      </header>
+      <main className="page" id="accueil">
+        <h1 contentEditable suppressContentEditableWarning
+          onBlur={(e) => saveText(titleKey, e.currentTarget.textContent)}>
+          {texts[titleKey] || "Bienvenue sur votre espace"}
+        </h1>
+        <p className="page-intro" contentEditable suppressContentEditableWarning
+          onBlur={(e) => saveText(introKey, e.currentTarget.textContent)}>
+          {texts[introKey] || "Sélectionnez un service pour accéder à son espace."}
+        </p>
+        {savingKey && <small className="saving">Enregistrement…</small>}
+        <div className="services-layout">
+          <div className="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
+            {SERVICES.map((service) => (
+              <button key={service.id} className="tab" role="tab"
+                aria-selected={activeService === service.id}
+                onClick={() => setActiveService(service.id)}>
+                {texts[`${service.key}-titre`] || service.label}
+              </button>
+            ))}
+          </div>
+          {SERVICES.filter((s) => s.id === activeService).map((service) => (
+            <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText} />
+          ))}
+        </div>
+      </main>
+    </>
+  );
+}

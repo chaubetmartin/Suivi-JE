@@ -1,16 +1,38 @@
-# React + Vite
+# N7 Consulting · Portail interne
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Portail interne de la Junior-Entreprise N7 Consulting : chaque membre se rattache à ses services (pôles) et y dépose ses fichiers. Le site est codé en React (Vite) et utilise Supabase pour la connexion, la base de données et le stockage des fichiers.
 
-Currently, two official plugins are available:
+## Lancer le site en local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # version de production dans dist/
+npm run lint
+```
 
-## React Compiler
+Le fichier `.env` doit contenir `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Organisation du code
 
-## Expanding the Oxlint configuration
+- `src/App.jsx` : choisit l'écran (connexion, mot de passe, portail).
+- `src/services.js` : liste des services affichés.
+- `src/components/` : un fichier par écran ou bloc (`Login`, `SetPassword`, `ProfileNameForm`, `Portal`, `ServicePanel`).
+- `supabase/migrations/` : scripts SQL à exécuter dans Supabase.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Supabase
+
+Tables utilisées : `profils`, `poles`, `adhesions`, `fichiers`, `textes`, et le bucket de stockage `documents`.
+
+Dans Authentication > URL Configuration, l'adresse du site doit figurer dans « Redirect URLs » pour que les liens d'invitation et de mot de passe oublié reviennent bien sur le portail.
+
+## À faire
+
+1. ~~Réparer la fonction de mot de passe oublié~~
+2. ~~Vérifier la fonction de nouvel utilisateur~~
+3. ~~Checker le fonctionnement du nom-prénom~~
+4. Mettre une structure type VS Code pour l'enregistrement de dossiers et fichiers
+5. Pouvoir mettre des dossiers en projet avec pourcentage et case à cocher
+6. Choisir les permissions de chaque membre
+7. Système de publication de fin de projet et réponses
+8. À la une !
