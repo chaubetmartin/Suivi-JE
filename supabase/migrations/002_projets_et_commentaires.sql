@@ -72,3 +72,10 @@ drop policy if exists "images projets : supprimer les siennes" on storage.object
 create policy "images projets : supprimer les siennes" on storage.objects
   for delete to authenticated
   using (bucket_id = 'projets' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 4) Droits d'accès ------------------------------------------------------
+-- Sans ces droits, Supabase répond « permission denied for table ... »
+-- (les règles RLS ci-dessus ne s'appliquent qu'une fois le droit de base accordé).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.projets to authenticated;
+grant select, insert, delete on public.projet_commentaires to authenticated;
