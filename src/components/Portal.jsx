@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import { SERVICES } from "../services";
 import ProfileNameForm from "./ProfileNameForm";
+import Projects from "./Projects";
 import ServicePanel from "./ServicePanel";
 
 export default function Portal({ session, onLogout }) {
   const userId = session.user.id;
+  const [view, setView] = useState("projets");
   const [activeService, setActiveService] = useState(SERVICES[0].id);
   const [profileName, setProfileName] = useState("");
   const [texts, setTexts] = useState({});
@@ -71,20 +73,30 @@ export default function Portal({ session, onLogout }) {
           {texts[introKey] || "Sélectionnez un service pour accéder à son espace."}
         </p>
         {savingKey && <small className="saving">Enregistrement…</small>}
-        <div className="services-layout">
-          <div className="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
-            {SERVICES.map((service) => (
-              <button key={service.id} className="tab" role="tab"
-                aria-selected={activeService === service.id}
-                onClick={() => setActiveService(service.id)}>
-                {texts[`${service.key}-titre`] || service.label}
-              </button>
+        <nav className="view-nav" aria-label="Sections du portail">
+          <button type="button" aria-current={view === "projets" ? "page" : undefined}
+            onClick={() => setView("projets")}>Projets des membres</button>
+          <button type="button" aria-current={view === "services" ? "page" : undefined}
+            onClick={() => setView("services")}>Services</button>
+        </nav>
+        {view === "projets" ? (
+          <Projects session={session} />
+        ) : (
+          <div className="services-layout">
+            <div className="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
+              {SERVICES.map((service) => (
+                <button key={service.id} className="tab" role="tab"
+                  aria-selected={activeService === service.id}
+                  onClick={() => setActiveService(service.id)}>
+                  {texts[`${service.key}-titre`] || service.label}
+                </button>
+              ))}
+            </div>
+            {SERVICES.filter((s) => s.id === activeService).map((service) => (
+              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText} />
             ))}
           </div>
-          {SERVICES.filter((s) => s.id === activeService).map((service) => (
-            <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText} />
-          ))}
-        </div>
+        )}
       </main>
     </>
   );

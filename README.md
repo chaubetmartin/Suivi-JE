@@ -32,7 +32,7 @@ Dans Authentication > URL Configuration, l'adresse du site doit figurer dans « 
 2. ~~Vérifier la fonction de nouvel utilisateur~~
 3. ~~Checker le fonctionnement du nom-prénom~~
 4. Mettre une structure type VS Code pour l'enregistrement de dossiers et fichiers
-5. Pouvoir mettre des dossiers en projet avec pourcentage et case à cocher
+5. Pouvoir mettre des dossiers en projet avec pourcentage et case à cocher (projets + commentaires faits, pourcentage à brancher)
 6. Choisir les permissions de chaque membre
 7. Système de publication de fin de projet et réponses
 8. À la une !
