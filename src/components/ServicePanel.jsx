@@ -5,13 +5,17 @@ import { supabase } from "../supabase";
 // (tant que supabase/migrations/001_fichiers_par_service.sql n'a pas été exécuté).
 const UNDEFINED_COLUMN = "42703";
 
+const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
+
 function displayName(path) {
   return path.split("/").pop().replace(/^\d+-/, "");
 }
 
-export default function ServicePanel({ service, session, texts, saveText }) {
+export default function ServicePanel({ service, session, texts, saveText, onOpenProject }) {
   const [poleId, setPoleId] = useState(null);
   const [members, setMembers] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [names, setNames] = useState({});
   const [selectedMember, setSelectedMember] = useState(null);
   const [files, setFiles] = useState([]);
   // true tant que la table "fichiers" n'a pas de colonne pole_id :
@@ -27,8 +31,9 @@ export default function ServicePanel({ service, session, texts, saveText }) {
       supabase.from("adhesions").select("user_id, cree_le").eq("pole_id", id).order("cree_le"),
       supabase.from("profils").select("id, nom_prenom"),
     ]);
-    const names = Object.fromEntries((profils || []).map((p) => [p.id, p.nom_prenom || "Membre"]));
-    const list = (adhesions || []).map((a) => ({ userId: a.user_id, name: names[a.user_id] || "Membre" }));
+    const nameById = Object.fromEntries((profils || []).map((p) => [p.id, p.nom_prenom || "Membre"]));
+    const list = (adhesions || []).map((a) => ({ userId: a.user_id, name: nameById[a.user_id] || "Membre" }));
+    setNames(nameById);
     setMembers(list);
     setSelectedMember((current) =>
       list.some((m) => m.userId === current) ? current : (list[0]?.userId || null));
@@ -52,6 +57,12 @@ export default function ServicePanel({ service, session, texts, saveText }) {
     setFiles(data || []);
   }, []);
 
+  const loadProjects = useCallback(async (id) => {
+    const { data } = await supabase.from("projets").select("*").eq("pole_id", id)
+      .order("cree_le", { ascending: false });
+    setProjects(data || []);
+  }, []);
+
   useEffect(() => {
     let alive = true;
     supabase.from("poles").select("id").eq("cle", service.id).maybeSingle()
@@ -64,9 +75,10 @@ export default function ServicePanel({ service, session, texts, saveText }) {
         setPoleId(pole.id);
         loadMembers(pole.id);
         loadFiles(pole.id);
+        loadProjects(pole.id);
       });
     return () => { alive = false; };
-  }, [service.id, loadMembers, loadFiles]);
+  }, [service.id, loadMembers, loadFiles, loadProjects]);
 
   async function toggleMembership() {
     if (!poleId) return;
@@ -186,6 +198,24 @@ export default function ServicePanel({ service, session, texts, saveText }) {
           )}
         </>
       )}
+      <div className="pole-projects">
+        <h3>Projets du pôle</h3>
+        {projects.length ? (
+          <ul>
+            {projects.map((projet) => (
+              <li key={projet.id}>
+                <button type="button" onClick={() => onOpenProject(projet.id)}>
+                  <strong>{projet.nom_affaire}</strong>
+                  <span>
+                    {names[projet.auteur_id] || "Membre"} · {dateFormat.format(new Date(projet.cree_le))}
+                  </span>
+                  {projet.description && <em>{projet.description}</em>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="empty-files">Aucun projet publié dans ce pôle.</p>}
+      </div>
       {notice && <p className="message erreur" role="status">{notice}</p>}
     </section>
   );

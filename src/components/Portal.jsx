@@ -8,6 +8,7 @@ import ServicePanel from "./ServicePanel";
 export default function Portal({ session, onLogout }) {
   const userId = session.user.id;
   const [view, setView] = useState("projets");
+  const [focusProjectId, setFocusProjectId] = useState(null);
   const [activeService, setActiveService] = useState(SERVICES[0].id);
   const [profileName, setProfileName] = useState("");
   const [texts, setTexts] = useState({});
@@ -48,6 +49,11 @@ export default function Portal({ session, onLogout }) {
     setSavingKey("");
   }
 
+  function openProject(id) {
+    setFocusProjectId(id);
+    setView("projets");
+  }
+
   if (loading) return <p className="loading">Chargement du portail…</p>;
   if (!profileName) return <ProfileNameForm userId={userId} onSaved={setProfileName} />;
 
@@ -75,12 +81,12 @@ export default function Portal({ session, onLogout }) {
         {savingKey && <small className="saving">Enregistrement…</small>}
         <nav className="view-nav" aria-label="Sections du portail">
           <button type="button" aria-current={view === "projets" ? "page" : undefined}
-            onClick={() => setView("projets")}>Projets des membres</button>
+            onClick={() => { setFocusProjectId(null); setView("projets"); }}>Projets des membres</button>
           <button type="button" aria-current={view === "services" ? "page" : undefined}
             onClick={() => setView("services")}>Services</button>
         </nav>
         {view === "projets" ? (
-          <Projects session={session} />
+          <Projects key={focusProjectId || "all"} session={session} initialProjectId={focusProjectId} />
         ) : (
           <div className="services-layout">
             <div className="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
@@ -93,7 +99,8 @@ export default function Portal({ session, onLogout }) {
               ))}
             </div>
             {SERVICES.filter((s) => s.id === activeService).map((service) => (
-              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText} />
+              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText}
+                onOpenProject={openProject} />
             ))}
           </div>
         )}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import Coverflow from "./Coverflow";
+import { SERVICES } from "../services";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 
@@ -12,8 +13,9 @@ function imageUrl(path) {
   return path ? supabase.storage.from("projets").getPublicUrl(path).data.publicUrl : null;
 }
 
-function NewProjectForm({ userId, onPublished }) {
+function NewProjectForm({ userId, poleIds, onPublished }) {
   const [nomAffaire, setNomAffaire] = useState("");
+  const [serviceId, setServiceId] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -39,13 +41,20 @@ function NewProjectForm({ userId, onPublished }) {
       nom_affaire: nomAffaire.trim(),
       description: description.trim() || null,
       image_path: imagePath,
+      pole_id: poleIds[serviceId],
     });
     setBusy(false);
     if (insertError) {
-      setError("Publication impossible : " + insertError.message);
+      if (imagePath) await supabase.storage.from("projets").remove([imagePath]);
+      setError(
+        insertError.code === "PGRST204" || insertError.code === "42703"
+          ? "Le pôle n'est pas encore géré par la base : lancez supabase/migrations/004_projets_par_pole.sql dans Supabase."
+          : "Publication impossible : " + insertError.message
+      );
       return;
     }
     setNomAffaire("");
+    setServiceId("");
     setDescription("");
     setImage(null);
     form.reset();
@@ -58,6 +67,13 @@ function NewProjectForm({ userId, onPublished }) {
       <label htmlFor="nom-affaire">Nom de l'affaire</label>
       <input id="nom-affaire" required maxLength="120" value={nomAffaire}
         onChange={(e) => setNomAffaire(e.target.value)} placeholder="Audit énergétique pour…" />
+      <label htmlFor="pole-projet">Pôle</label>
+      <select id="pole-projet" required value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
+        <option value="" disabled>Choisir un pôle…</option>
+        {SERVICES.filter((service) => poleIds[service.id] != null).map((service) => (
+          <option key={service.id} value={service.id}>{service.label}</option>
+        ))}
+      </select>
       <label htmlFor="description-projet">Votre commentaire</label>
       <textarea id="description-projet" rows="3" maxLength="2000" value={description}
         onChange={(e) => setDescription(e.target.value)}
@@ -65,7 +81,7 @@ function NewProjectForm({ userId, onPublished }) {
       <label htmlFor="image-projet">Image (facultative)</label>
       <input id="image-projet" type="file" accept="image/*"
         onChange={(e) => setImage(e.target.files?.[0] || null)} />
-      <button type="submit" className="primary-button" disabled={busy || !nomAffaire.trim()}>
+      <button type="submit" className="primary-button" disabled={busy || !nomAffaire.trim() || !serviceId}>
         {busy ? "Publication…" : "Publier"}
       </button>
       {error && <p className="message erreur" role="status">{error}</p>}
@@ -135,7 +151,7 @@ function Comments({ projet, comments, names, userId, onChange }) {
   );
 }
 
-function ProjectCard({ projet, comments, names, userId, onChange }) {
+function ProjectCard({ projet, poleLabel, comments, names, userId, onChange }) {
   const author = names[projet.auteur_id] || "Membre";
   const cover = imageUrl(projet.image_path);
 
@@ -166,6 +182,7 @@ function ProjectCard({ projet, comments, names, userId, onChange }) {
             <button type="button" className="link-danger" onClick={remove}>Supprimer</button>
           )}
         </header>
+        {poleLabel && <span className="pole-badge">{poleLabel}</span>}
         <h3>{projet.nom_affaire}</h3>
         {projet.avancement != null && (
           <div className="progress" role="progressbar" aria-valuenow={projet.avancement}
@@ -180,20 +197,23 @@ function ProjectCard({ projet, comments, names, userId, onChange }) {
   );
 }
 
-export default function Projects({ session }) {
+export default function Projects({ session, initialProjectId = null }) {
   const userId = session.user.id;
   const [projets, setProjets] = useState([]);
   const [comments, setComments] = useState([]);
   const [names, setNames] = useState({});
+  const [poles, setPoles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const [p, c, n] = await Promise.all([
+    const [p, c, n, poleRows] = await Promise.all([
       supabase.from("projets").select("*").order("cree_le", { ascending: false }),
       supabase.from("projet_commentaires").select("*").order("cree_le"),
       supabase.from("profils").select("id, nom_prenom"),
+      supabase.from("poles").select("id, cle"),
     ]);
+    setPoles(poleRows.data || []);
     if (p.error) {
       setError(p.error.code === "42P01" || p.error.code === "PGRST205"
         ? "La table des projets n'existe pas encore : lancez supabase/migrations/002_projets_et_commentaires.sql dans Supabase."
@@ -216,11 +236,18 @@ export default function Projects({ session }) {
     return () => { alive = false; clearInterval(timer); };
   }, [load]);
 
-  const [selected, setSelected] = useState(0);
-  const current = projets[Math.min(selected, projets.length - 1)];
+  const [selectedId, setSelectedId] = useState(initialProjectId);
+  // pôle (identifiant en base) -> service du portail, et l'inverse
+  const poleIds = Object.fromEntries(poles.map((pole) => [pole.cle, pole.id]));
+  const poleLabels = Object.fromEntries(
+    poles.map((pole) => [pole.id, SERVICES.find((service) => service.id === pole.cle)?.label])
+  );
+  const foundIndex = projets.findIndex((projet) => projet.id === selectedId);
+  const selected = foundIndex >= 0 ? foundIndex : 0;
+  const current = projets[selected];
 
   function published() {
-    setSelected(0);
+    setSelectedId(null);
     load();
   }
 
@@ -234,8 +261,8 @@ export default function Projects({ session }) {
       <Coverflow
         label="Projets des membres"
         items={projets}
-        selected={Math.min(selected, Math.max(0, projets.length - 1))}
-        onSelect={setSelected}
+        selected={selected}
+        onSelect={(index) => setSelectedId(projets[index]?.id ?? null)}
         getKey={(p) => p.id}
         renderItem={(projet) => {
           const cover = imageUrl(projet.image_path);
@@ -246,7 +273,10 @@ export default function Projects({ session }) {
                 : <span className="slide-placeholder" aria-hidden="true">{initials(projet.nom_affaire)}</span>}
               <span className="slide-caption">
                 <strong>{projet.nom_affaire}</strong>
-                <span>{names[projet.auteur_id] || "Membre"}</span>
+                <span>
+                  {names[projet.auteur_id] || "Membre"}
+                  {poleLabels[projet.pole_id] ? " · " + poleLabels[projet.pole_id] : ""}
+                </span>
               </span>
             </>
           );
@@ -255,11 +285,11 @@ export default function Projects({ session }) {
       <div className="projects-layout">
         <section className="project-feed" aria-label="Projet sélectionné">
           {current && (
-            <ProjectCard key={current.id} projet={current} names={names} userId={userId} onChange={load}
+            <ProjectCard key={current.id} projet={current} poleLabel={poleLabels[current.pole_id]} names={names} userId={userId} onChange={load}
               comments={comments.filter((c) => c.projet_id === current.id)} />
           )}
         </section>
-        <NewProjectForm userId={userId} onPublished={published} />
+        <NewProjectForm userId={userId} poleIds={poleIds} onPublished={published} />
       </div>
     </div>
   );
