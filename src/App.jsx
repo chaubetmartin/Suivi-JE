@@ -3,7 +3,6 @@ import { authLink, supabase } from "./supabase";
 import Login from "./components/Login";
 import Portal from "./components/Portal";
 import SetPassword from "./components/SetPassword";
-import "./App.css";
 
 const LINK_ERRORS = {
   otp_expired: "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau avec « Mot de passe oublié ? ».",
