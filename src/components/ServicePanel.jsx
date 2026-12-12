@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
-import { NewProjectForm, ProjectCard } from "./Projects";
+import AddProjectButton from "./AddProjectButton";
+import { ProjectCard } from "./Projects";
 
 // Code PostgreSQL renvoyé quand une colonne n'existe pas encore
 // (tant que supabase/migrations/001_fichiers_par_service.sql n'a pas été exécuté).
@@ -223,7 +224,7 @@ export default function ServicePanel({ service, session, texts, saveText }) {
         )}
       </div>
       {service.key === "profil" && (
-        <NewProjectForm userId={user.id} poleIds={poleIds} onPublished={reloadProjects} />
+        <AddProjectButton userId={user.id} poleIds={poleIds} onPublished={reloadProjects} />
       )}
       {notice && <p className="message erreur" role="status">{notice}</p>}
     </section>
