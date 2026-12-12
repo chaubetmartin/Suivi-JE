@@ -49,11 +49,6 @@ export default function Portal({ session, onLogout }) {
     setSavingKey("");
   }
 
-  function openProject(id) {
-    setFocusProjectId(id);
-    setView("projets");
-  }
-
   if (loading) return <p className="loading">Chargement du portail…</p>;
   if (!profileName) return <ProfileNameForm userId={userId} onSaved={setProfileName} />;
 
@@ -99,8 +94,7 @@ export default function Portal({ session, onLogout }) {
               ))}
             </div>
             {SERVICES.filter((s) => s.id === activeService).map((service) => (
-              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText}
-                onOpenProject={openProject} />
+              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText} />
             ))}
           </div>
         )}

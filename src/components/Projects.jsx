@@ -9,11 +9,11 @@ function initials(name) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
 }
 
-function imageUrl(path) {
+export function imageUrl(path) {
   return path ? supabase.storage.from("projets").getPublicUrl(path).data.publicUrl : null;
 }
 
-function NewProjectForm({ userId, poleIds, onPublished }) {
+export function NewProjectForm({ userId, poleIds, onPublished }) {
   const [nomAffaire, setNomAffaire] = useState("");
   const [serviceId, setServiceId] = useState("");
   const [description, setDescription] = useState("");
@@ -151,7 +151,7 @@ function Comments({ projet, comments, names, userId, onChange }) {
   );
 }
 
-function ProjectCard({ projet, poleLabel, comments, names, userId, onChange }) {
+export function ProjectCard({ projet, poleLabel, comments, names, userId, onChange }) {
   const author = names[projet.auteur_id] || "Membre";
   const cover = imageUrl(projet.image_path);
 
