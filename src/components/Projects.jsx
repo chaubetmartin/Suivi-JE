@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
+import AddProjectButton from "./AddProjectButton";
 import Coverflow from "./Coverflow";
 import { SERVICES } from "../services";
 
@@ -11,82 +12,6 @@ function initials(name) {
 
 export function imageUrl(path) {
   return path ? supabase.storage.from("projets").getPublicUrl(path).data.publicUrl : null;
-}
-
-export function NewProjectForm({ userId, poleIds, onPublished }) {
-  const [nomAffaire, setNomAffaire] = useState("");
-  const [serviceId, setServiceId] = useState("");
-  const [description, setDescription] = useState("");
-  const [image, setImage] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  async function publish(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setBusy(true);
-    setError("");
-    let imagePath = null;
-    if (image) {
-      const safeName = image.name.replace(/[^\w.-]/g, "_");
-      imagePath = `${userId}/${Date.now()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage.from("projets").upload(imagePath, image);
-      if (uploadError) {
-        setError("Envoi de l'image impossible : " + uploadError.message);
-        setBusy(false);
-        return;
-      }
-    }
-    const { error: insertError } = await supabase.from("projets").insert({
-      nom_affaire: nomAffaire.trim(),
-      description: description.trim() || null,
-      image_path: imagePath,
-      pole_id: poleIds[serviceId],
-    });
-    setBusy(false);
-    if (insertError) {
-      if (imagePath) await supabase.storage.from("projets").remove([imagePath]);
-      setError(
-        insertError.code === "PGRST204" || insertError.code === "42703"
-          ? "Le pôle n'est pas encore géré par la base : lancez supabase/migrations/004_projets_par_pole.sql dans Supabase."
-          : "Publication impossible : " + insertError.message
-      );
-      return;
-    }
-    setNomAffaire("");
-    setServiceId("");
-    setDescription("");
-    setImage(null);
-    form.reset();
-    onPublished();
-  }
-
-  return (
-    <form className="project-form content-card" onSubmit={publish}>
-      <h2>Publier un projet</h2>
-      <label htmlFor="nom-affaire">Nom de l'affaire</label>
-      <input id="nom-affaire" required maxLength="120" value={nomAffaire}
-        onChange={(e) => setNomAffaire(e.target.value)} placeholder="Audit énergétique pour…" />
-      <label htmlFor="pole-projet">Pôle</label>
-      <select id="pole-projet" required value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
-        <option value="" disabled>Choisir un pôle…</option>
-        {SERVICES.filter((service) => poleIds[service.id] != null).map((service) => (
-          <option key={service.id} value={service.id}>{service.label}</option>
-        ))}
-      </select>
-      <label htmlFor="description-projet">Votre commentaire</label>
-      <textarea id="description-projet" rows="3" maxLength="2000" value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="Présentez le projet, où vous en êtes, ce dont vous avez besoin…" />
-      <label htmlFor="image-projet">Image (facultative)</label>
-      <input id="image-projet" type="file" accept="image/*"
-        onChange={(e) => setImage(e.target.files?.[0] || null)} />
-      <button type="submit" className="primary-button" disabled={busy || !nomAffaire.trim() || !serviceId}>
-        {busy ? "Publication…" : "Publier"}
-      </button>
-      {error && <p className="message erreur" role="status">{error}</p>}
-    </form>
-  );
 }
 
 function Comments({ projet, comments, names, userId, onChange }) {
@@ -289,7 +214,7 @@ export default function Projects({ session, initialProjectId = null }) {
               comments={comments.filter((c) => c.projet_id === current.id)} />
           )}
         </section>
-        <NewProjectForm userId={userId} poleIds={poleIds} onPublished={published} />
+        <AddProjectButton userId={userId} poleIds={poleIds} onPublished={published} />
       </div>
     </div>
   );

@@ -109,7 +109,7 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
 .view-nav button[aria-current="page"] { border-bottom-color: var(--blue); color: var(--blue-dark); }
 
 /* Projets */
-.projects-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.5rem; align-items: start; }
+.projects-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .project-form { position: sticky; top: 1rem; }
 .project-form label { display: block; margin: 1rem 0 .4rem; font-weight: 600; }
 .project-form input:not([type="file"]), .project-form textarea, .comment-form input {
@@ -271,3 +271,18 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
   width: 2rem; height: 2rem; border-radius: 50%; border: 0; cursor: pointer;
   background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 1.4rem; line-height: 1;
 }
+
+/* Bouton d'ajout de projet : rond noir, croix jaune */
+.add-project { display: flex; justify-content: center; margin: 1rem 0; }
+.add-project-button {
+  width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 0; cursor: pointer;
+  background: #000; color: var(--yellow); font-size: 2.4rem; line-height: 1; font-weight: 300;
+  display: grid; place-items: center; box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
+}
+.add-project-button:hover { transform: scale(1.06); }
+.add-project-overlay {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem;
+  background: rgb(0 0 0 / 45%); overflow-y: auto;
+}
+.add-project-dialog { position: relative; width: min(420px, 100%); }
+.add-project-dialog .project-form { position: static; }
