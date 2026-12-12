@@ -24,7 +24,7 @@ export default function ServicePanel({ service, session, texts, saveText }) {
   const [files, setFiles] = useState([]);
   // true tant que la table "fichiers" n'a pas de colonne pole_id :
   // on garde alors l'ancien comportement (fichiers visibles dans tous les services).
-  const [legacyFiles, setLegacyFiles] = useState(false);
+  const [, setLegacyFiles] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const user = session.user;
@@ -117,29 +117,6 @@ export default function ServicePanel({ service, session, texts, saveText }) {
     setBusy(false);
   }
 
-  async function uploadFile(event) {
-    const input = event.target;
-    const file = input.files?.[0];
-    if (!file || !poleId) return;
-    setBusy(true);
-    setNotice("");
-    const safeName = file.name.replace(/[^\w.-]/g, "_");
-    const path = `${user.id}/${service.key}/${Date.now()}-${safeName}`;
-    const { error: uploadError } = await supabase.storage.from("documents").upload(path, file);
-    if (uploadError) {
-      setNotice("Envoi impossible : " + uploadError.message);
-      setBusy(false);
-      return;
-    }
-    const row = { chemin_stockage: path, id_utilisateur: user.id };
-    if (!legacyFiles) row.pole_id = poleId;
-    const { error: insertError } = await supabase.from("fichiers").insert(row);
-    if (insertError) setNotice("Fichier envoyé, mais son inscription a échoué : " + insertError.message);
-    await loadFiles(poleId);
-    setBusy(false);
-    input.value = "";
-  }
-
   async function openFile(path) {
     const { data, error } = await supabase.storage.from("documents").createSignedUrl(path, 300);
     if (error || !data?.signedUrl) {
@@ -198,12 +175,6 @@ export default function ServicePanel({ service, session, texts, saveText }) {
           {selected && (
             <div className="member-panel" role="tabpanel">
               <h3>{selected.name}</h3>
-              {selectedMember === user.id && (
-                <label className="depot">
-                  Déposer un fichier dans ce service :
-                  <input type="file" onChange={uploadFile} disabled={busy} />
-                </label>
-              )}
               {memberFiles.length ? (
                 <ul className="liste-fichiers">
                   {memberFiles.map((file) => (
