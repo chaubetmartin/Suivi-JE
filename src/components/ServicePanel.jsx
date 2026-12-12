@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
+import { NewProjectForm, ProjectCard } from "./Projects";
 
 // Code PostgreSQL renvoyé quand une colonne n'existe pas encore
 // (tant que supabase/migrations/001_fichiers_par_service.sql n'a pas été exécuté).
@@ -11,11 +12,14 @@ function displayName(path) {
   return path.split("/").pop().replace(/^\d+-/, "");
 }
 
-export default function ServicePanel({ service, session, texts, saveText, onOpenProject }) {
+export default function ServicePanel({ service, session, texts, saveText }) {
   const [poleId, setPoleId] = useState(null);
   const [members, setMembers] = useState([]);
   const [projects, setProjects] = useState([]);
   const [names, setNames] = useState({});
+  const [openProjectId, setOpenProjectId] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [poleIds, setPoleIds] = useState({});
   const [selectedMember, setSelectedMember] = useState(null);
   const [files, setFiles] = useState([]);
   // true tant que la table "fichiers" n'a pas de colonne pole_id :
@@ -62,6 +66,27 @@ export default function ServicePanel({ service, session, texts, saveText, onOpen
       .order("cree_le", { ascending: false });
     setProjects(data || []);
   }, []);
+
+  const loadComments = useCallback(async () => {
+    const { data } = await supabase.from("projet_commentaires").select("*").order("cree_le");
+    setComments(data || []);
+  }, []);
+
+  useEffect(() => {
+    if (service.key !== "profil") return;
+    supabase.from("poles").select("id, cle").then(({ data }) => {
+      setPoleIds(Object.fromEntries((data || []).map((p) => [p.cle, p.id])));
+    });
+  }, [service.key]);
+
+  useEffect(() => {
+    if (openProjectId) loadComments();
+  }, [openProjectId, loadComments]);
+
+  const reloadProjects = useCallback(() => {
+    if (poleId) loadProjects(poleId);
+    loadComments();
+  }, [poleId, loadProjects, loadComments]);
 
   useEffect(() => {
     let alive = true;
@@ -141,6 +166,7 @@ export default function ServicePanel({ service, session, texts, saveText, onOpen
   }
 
   const memberFiles = files.filter((f) => f.id_utilisateur === selectedMember);
+  const openedProject = projects.find((p) => p.id === openProjectId);
   const selected = members.find((m) => m.userId === selectedMember);
 
   return (
@@ -204,7 +230,7 @@ export default function ServicePanel({ service, session, texts, saveText, onOpen
           <ul>
             {projects.map((projet) => (
               <li key={projet.id}>
-                <button type="button" onClick={() => onOpenProject(projet.id)}>
+                <button type="button" onClick={() => setOpenProjectId(projet.id)}>
                   <strong>{projet.nom_affaire}</strong>
                   <span>
                     {names[projet.auteur_id] || "Membre"} · {dateFormat.format(new Date(projet.cree_le))}
@@ -215,7 +241,19 @@ export default function ServicePanel({ service, session, texts, saveText, onOpen
             ))}
           </ul>
         ) : <p className="empty-files">Aucun projet publié dans ce pôle.</p>}
+        {openedProject && (
+          <div className="project-popup">
+            <button type="button" className="close-project" aria-label="Fermer la carte du projet"
+              onClick={() => setOpenProjectId(null)}>×</button>
+            <ProjectCard projet={openedProject} poleLabel={service.label} names={names} userId={user.id}
+              comments={comments.filter((c) => c.projet_id === openedProject.id)}
+              onChange={reloadProjects} />
+          </div>
+        )}
       </div>
+      {service.key === "profil" && (
+        <NewProjectForm userId={user.id} poleIds={poleIds} onPublished={reloadProjects} />
+      )}
       {notice && <p className="message erreur" role="status">{notice}</p>}
     </section>
   );
