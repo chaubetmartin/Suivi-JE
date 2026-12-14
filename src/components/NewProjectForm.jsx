@@ -59,7 +59,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
       <label htmlFor="pole-projet">Pôle</label>
       <select id="pole-projet" required value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
         <option value="" disabled>Choisir un pôle…</option>
-        {SERVICES.filter((service) => poleIds[service.id] != null).map((service) => (
+        {SERVICES.filter((service) => service.pole && poleIds[service.id] != null).map((service) => (
           <option key={service.id} value={service.id}>{service.label}</option>
         ))}
       </select>
