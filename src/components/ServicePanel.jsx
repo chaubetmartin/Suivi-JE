@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
-import { ProjectCard } from "./Projects";
+import ProgressDonut from "./ProgressDonut";
+import { ProjectCard, imageUrl } from "./Projects";
+import { projectProgress } from "../progress";
 
 // Code PostgreSQL renvoyé quand une colonne n'existe pas encore
 // (tant que supabase/migrations/001_fichiers_par_service.sql n'a pas été exécuté).
 const UNDEFINED_COLUMN = "42703";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
+
+function initials(text) {
+  return text.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
+}
 
 function displayName(path) {
   return path.split("/").pop().replace(/^\d+-/, "");
@@ -75,8 +81,8 @@ export default function ServicePanel({ service, session, texts, saveText }) {
   }, []);
 
   useEffect(() => {
-    if (openProjectId) loadComments();
-  }, [openProjectId, loadComments]);
+    loadComments();
+  }, [service.id, loadComments]);
 
   const reloadProjects = useCallback(() => {
     if (poleId) loadProjects(poleId);
@@ -161,15 +167,16 @@ export default function ServicePanel({ service, session, texts, saveText }) {
             {members.map((member) => (
               <button key={member.userId} role="tab"
                 aria-selected={selectedMember === member.userId}
-                className="action-btn"
+                className="member-chip"
                 onClick={() => setSelectedMember(member.userId)}>
+                <span className="avatar small" aria-hidden="true">{initials(member.name)}</span>
                 {member.name}
               </button>
             ))}
           </div>
           {selected && (
             <div className="member-panel" role="tabpanel">
-              <h3>{selected.name}</h3>
+              <h3>Fichiers de {selected.name}</h3>
               {memberFiles.length ? (
                 <ul className="liste-fichiers">
                   {memberFiles.map((file) => (
@@ -193,18 +200,35 @@ export default function ServicePanel({ service, session, texts, saveText }) {
       <div className="pole-projects">
         <h3>Projets du pôle</h3>
         {projects.length ? (
-          <ul>
-            {projects.map((projet) => (
-              <li key={projet.id}>
-                <button type="button" onClick={() => setOpenProjectId(projet.id)}>
-                  <strong>{projet.nom_affaire}</strong>
-                  <span>
-                    {names[projet.auteur_id] || "Membre"} · {dateFormat.format(new Date(projet.cree_le))}
-                  </span>
-                  {projet.description && <em>{projet.description}</em>}
-                </button>
-              </li>
-            ))}
+          <ul className="pole-cards">
+            {projects.map((projet) => {
+              const cover = imageUrl(projet.image_path);
+              const missions = sousMissions.filter((m) => m.projet_id === projet.id);
+              const progress = projectProgress(projet, missions);
+              const count = comments.filter((c) => c.projet_id === projet.id).length;
+              const author = names[projet.auteur_id] || "Membre";
+              return (
+                <li key={projet.id}>
+                  <button type="button" className="pole-card" onClick={() => setOpenProjectId(projet.id)}>
+                    {cover
+                      ? <img className="pole-card-cover" src={cover} alt="" loading="lazy" />
+                      : <span className="pole-card-cover placeholder" aria-hidden="true">{initials(projet.nom_affaire)}</span>}
+                    <span className="pole-card-body">
+                      <strong>{projet.nom_affaire}</strong>
+                      <span className="pole-card-author">
+                        <span className="avatar small" aria-hidden="true">{initials(author)}</span>
+                        <span>{author} · {dateFormat.format(new Date(projet.cree_le))}</span>
+                      </span>
+                      {projet.description && <em>{projet.description}</em>}
+                      <span className="pole-card-foot">
+                        {progress != null && <ProgressDonut value={progress} size={52} />}
+                        <span>{count} commentaire{count > 1 ? "s" : ""}</span>
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         ) : <p className="empty-files">Aucun projet publié dans ce pôle.</p>}
         {openedProject && (

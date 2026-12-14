@@ -353,3 +353,39 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
   .progress-block { flex-direction: column; align-items: flex-start; }
   .mission-readonly { width: 100%; }
 }
+
+/* Page d'un pôle : membres en avatars, projets en cartes */
+.member-chip {
+  display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .85rem .35rem .4rem;
+  border: 1px solid #d3deef; border-radius: 2rem; background: #fff; color: var(--navy); font-weight: 600;
+}
+.member-chip:hover { background: var(--blue-tint); }
+.member-chip[aria-selected="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
+.member-chip:focus-visible { outline: 2px solid var(--yellow-dark); outline-offset: 2px; }
+.member-actions { gap: .6rem; }
+.member-panel h3 { font-size: 1.05rem; }
+.pole-projects ul.pole-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem;
+  margin: 0; padding: 0; list-style: none;
+}
+.pole-projects .pole-card {
+  display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; overflow: hidden;
+  border: 1px solid #e0e6ef; border-left: 1px solid #e0e6ef; border-radius: .75rem; background: #fff;
+  box-shadow: 0 4px 14px rgb(23 32 51 / 5%); text-align: left; transition: transform .15s ease, box-shadow .15s ease;
+}
+.pole-projects .pole-card:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 22px rgb(23 32 51 / 12%); }
+.pole-card-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.pole-card-cover.placeholder {
+  display: grid; place-items: center; color: #fff; font-size: 2rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--navy), var(--blue) 60%, var(--blue-light));
+}
+.pole-card-body { display: flex; flex: 1; flex-direction: column; gap: .5rem; padding: .85rem 1rem 1rem; }
+.pole-card-body > strong { font-size: 1.05rem; color: #172033; }
+.pole-card-author { display: flex; align-items: center; gap: .5rem; color: #7a869c; font-size: .85rem; }
+.pole-projects .pole-card .pole-card-author span:last-child { font-size: .85rem; }
+.pole-projects .pole-card em {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  white-space: normal; color: #3b475e; font-style: normal; font-size: .9rem;
+}
+.pole-card-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; padding-top: .25rem; color: #536078; font-size: .85rem; }
+.pole-card-foot:only-child { justify-content: flex-end; }
