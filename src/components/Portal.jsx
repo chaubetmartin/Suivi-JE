@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import { SERVICES } from "../services";
 import ProfileNameForm from "./ProfileNameForm";
+import MyProfile from "./MyProfile";
 import Projects from "./Projects";
 import ServicePanel from "./ServicePanel";
 
@@ -53,6 +54,12 @@ export default function Portal({ session, onLogout }) {
     setSavingKey("");
   }
 
+  // Ouvre un projet dans l'onglet « Projets des membres » (carrousel + commentaires)
+  function openProject(id) {
+    setFocusProjectId(id);
+    setView("projets");
+  }
+
   if (loading) return <p className="loading">Chargement du portail…</p>;
   if (!profileName) return <ProfileNameForm userId={userId} onSaved={setProfileName} />;
 
@@ -83,9 +90,14 @@ export default function Portal({ session, onLogout }) {
             onClick={() => { setFocusProjectId(null); setView("projets"); }}>Projets des membres</button>
           <button type="button" aria-current={view === "services" ? "page" : undefined}
             onClick={() => setView("services")}>Services</button>
+          <button type="button" aria-current={view === "profil" ? "page" : undefined}
+            onClick={() => setView("profil")}>Mon profil</button>
         </nav>
         {view === "projets" ? (
           <Projects key={focusProjectId || "all"} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
+        ) : view === "profil" ? (
+          <MyProfile session={session} profileName={profileName} allowedPoleIds={allowedPoleIds}
+            onOpenProject={openProject} />
         ) : (
           <div className="services-layout">
             <div className="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
@@ -98,8 +110,7 @@ export default function Portal({ session, onLogout }) {
               ))}
             </div>
             {SERVICES.filter((s) => s.id === activeService).map((service) => (
-              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText}
-                allowedPoleIds={allowedPoleIds} />
+              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText} />
             ))}
           </div>
         )}

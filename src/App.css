@@ -286,3 +286,39 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
 }
 .add-project-dialog { position: relative; width: min(420px, 100%); }
 .add-project-dialog .project-form { position: static; }
+
+/* Mon profil */
+.my-profile { position: relative; }
+.my-profile-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.my-profile-head h2 { margin: 0; }
+.my-profile-head p { margin: .15rem 0 0; color: #536078; }
+.avatar.big { width: 4rem; height: 4rem; font-size: 1.4rem; }
+.my-projects { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.my-project {
+  display: grid; grid-template-columns: 160px minmax(0, 1fr); overflow: hidden;
+  border: 1px solid #e0e6ef; border-left: 4px solid var(--yellow); border-radius: .75rem; background: #fff;
+  box-shadow: 0 4px 14px rgb(23 32 51 / 5%);
+}
+.my-project > img, .my-project-placeholder { width: 100%; height: 100%; min-height: 140px; object-fit: cover; }
+.my-project-placeholder {
+  display: grid; place-items: center; color: #fff; font-size: 2.2rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--navy), var(--blue) 60%, var(--blue-light));
+}
+.my-project-body { padding: 1rem 1.25rem; }
+.my-project-body h3 { margin: .4rem 0 .25rem; font-size: 1.2rem; }
+.my-project-meta { margin: 0 0 .5rem; color: #7a869c; font-size: .85rem; }
+.my-project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .75rem; }
+.my-project-actions .link-danger { margin-left: auto; }
+.project-edit label { display: block; margin: .75rem 0 .3rem; font-weight: 600; }
+.project-edit input:not([type="file"]):not([type="checkbox"]), .project-edit textarea, .project-edit select {
+  width: 100%; padding: .6rem; border: 1px solid #cbd4e1; border-radius: .4rem; background: #fff; font: inherit;
+}
+.project-edit .check-line { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+.project-edit-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+.project-edit-actions .primary-button { width: auto; margin-top: 0; }
+.project-edit-actions .text-button { margin: 0; }
+@media (max-width: 600px) {
+  .my-project { grid-template-columns: minmax(0, 1fr); }
+  .my-project > img, .my-project-placeholder { min-height: 120px; max-height: 160px; }
+}
+.my-project-actions .text-button { display: inline; margin: 0; }

@@ -14,12 +14,12 @@ create index if not exists projets_pole_id_idx on public.projets (pole_id);
 
 grant select on public.poles to authenticated;
 
--- 2) Garder exactement les 6 pôles (+ « Mon profil », dernier onglet) -------
+-- 2) Garder exactement les 6 pôles ---------------------------------------------
 -- ATTENTION : supprime les anciens pôles (Trésorerie, pôles de test…), leurs
 -- adhésions et les fichiers qui y étaient rangés.
 delete from public.poles
 where cle not in ('panel-rh', 'panel-dsi', 'panel-presidences', 'panel-qualite',
-                  'panel-commercial', 'panel-marketing', 'panel-profil');
+                  'panel-commercial', 'panel-marketing');
 
 insert into public.poles (cle, nom) values
   ('panel-rh',          'RH'),
@@ -27,8 +27,7 @@ insert into public.poles (cle, nom) values
   ('panel-presidences', 'Présidence'),
   ('panel-qualite',     'Qualité'),
   ('panel-commercial',  'Acti''Co'),
-  ('panel-marketing',   'Marketing'),
-  ('panel-profil',      'Mon profil')
+  ('panel-marketing',   'Marketing')
 on conflict (cle) do update set nom = excluded.nom;
 
 delete from public.textes

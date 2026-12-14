@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
-import AddProjectButton from "./AddProjectButton";
 import { ProjectCard } from "./Projects";
 
 // Code PostgreSQL renvoyé quand une colonne n'existe pas encore
@@ -13,14 +12,13 @@ function displayName(path) {
   return path.split("/").pop().replace(/^\d+-/, "");
 }
 
-export default function ServicePanel({ service, session, texts, saveText, allowedPoleIds = [] }) {
+export default function ServicePanel({ service, session, texts, saveText }) {
   const [poleId, setPoleId] = useState(null);
   const [members, setMembers] = useState([]);
   const [projects, setProjects] = useState([]);
   const [names, setNames] = useState({});
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
-  const [poleIds, setPoleIds] = useState({});
   const [selectedMember, setSelectedMember] = useState(null);
   const [files, setFiles] = useState([]);
   // true tant que la table "fichiers" n'a pas de colonne pole_id :
@@ -72,13 +70,6 @@ export default function ServicePanel({ service, session, texts, saveText, allowe
     const { data } = await supabase.from("projet_commentaires").select("*").order("cree_le");
     setComments(data || []);
   }, []);
-
-  useEffect(() => {
-    if (service.key !== "profil") return;
-    supabase.from("poles").select("id, cle").then(({ data }) => {
-      setPoleIds(Object.fromEntries((data || []).map((p) => [p.cle, p.id])));
-    });
-  }, [service.key]);
 
   useEffect(() => {
     if (openProjectId) loadComments();
@@ -223,10 +214,6 @@ export default function ServicePanel({ service, session, texts, saveText, allowe
           </div>
         )}
       </div>
-      {service.key === "profil" && (
-        <AddProjectButton userId={user.id}
-          poleIds={Object.fromEntries(Object.entries(poleIds).filter(([, id]) => allowedPoleIds.includes(id)))} onPublished={reloadProjects} />
-      )}
       {notice && <p className="message erreur" role="status">{notice}</p>}
     </section>
   );

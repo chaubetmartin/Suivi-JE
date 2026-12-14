@@ -1,5 +1,5 @@
 -- Aligne la table des pôles sur le site : RH, DSI, Présidence, Qualité, Acti'Co, Marketing,
--- plus la ligne technique « Mon profil » (dernier onglet, ce n'est pas un pôle).
+-- Mon profil est un onglet personnel, ce n'est plus un pôle.
 -- À exécuter une fois dans Supabase : SQL Editor > New query > coller > Run.
 -- ATTENTION : supprime les anciens pôles (Trésorerie, pôles de test…), leurs adhésions
 -- et les fichiers déposés. Les projets déjà publiés restent, mais perdent leur pôle si
@@ -8,17 +8,16 @@
 -- 1) Anciens pôles (clés inconnues du site) : on supprime
 delete from public.poles
 where cle not in ('panel-rh', 'panel-dsi', 'panel-presidences', 'panel-qualite',
-                  'panel-commercial', 'panel-marketing', 'panel-profil');
+                  'panel-commercial', 'panel-marketing');
 
--- 2) Les 6 pôles + « Mon profil » avec les bons noms
+-- 2) Les 6 pôles avec les bons noms
 insert into public.poles (cle, nom) values
   ('panel-rh',         'RH'),
   ('panel-dsi',        'DSI'),
   ('panel-presidences','Présidence'),
   ('panel-qualite',    'Qualité'),
   ('panel-commercial', 'Acti''Co'),
-  ('panel-marketing',  'Marketing'),
-  ('panel-profil',     'Mon profil')
+  ('panel-marketing',  'Marketing')
 on conflict (cle) do update set nom = excluded.nom;
 
 -- 3) Anciens titres modifiés à la main : on les efface pour repartir des nouveaux noms
