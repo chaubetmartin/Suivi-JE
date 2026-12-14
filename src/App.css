@@ -322,3 +322,34 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
   .my-project > img, .my-project-placeholder { min-height: 120px; max-height: 160px; }
 }
 .my-project-actions .text-button { display: inline; margin: 0; }
+
+/* Avancement : camembert + sous-missions */
+.donut { position: relative; flex: none; display: inline-block; }
+.donut-value { position: absolute; inset: 0; display: grid; place-items: center; color: var(--navy); font-weight: 700; }
+.progress-block { display: flex; align-items: center; gap: 1.25rem; margin: .75rem 0; }
+.mission-readonly { flex: 1; display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.mission-readonly li { display: grid; grid-template-columns: minmax(0, 1fr) 90px 3rem; align-items: center; gap: .6rem; font-size: .9rem; }
+.mission-readonly li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mission-readonly b { color: var(--navy); text-align: right; }
+.mission-bar { height: .5rem; border-radius: 1rem; background: #e0e6ef; overflow: hidden; }
+.mission-bar i { display: block; height: 100%; background: var(--yellow-dark); }
+.my-project-progress { display: flex; align-items: center; gap: .75rem; margin: .5rem 0; color: #536078; font-size: .9rem; }
+.action-btn.secondary { border-color: var(--yellow-dark); background: var(--yellow); color: var(--navy); }
+.action-btn.secondary:hover { background: var(--yellow-dark); }
+.progress-editor { margin-top: .75rem; padding: 1rem; border: 1px solid #e0e6ef; border-radius: .6rem; background: #fbfcfe; }
+.progress-editor-top { display: flex; align-items: center; gap: 1rem; }
+.progress-editor h4 { margin: 0 0 .25rem; font-size: 1.05rem; color: #172033; }
+.progress-editor p { margin: 0; color: #536078; font-size: .9rem; }
+.slider-row { display: flex; align-items: center; gap: .75rem; margin: .75rem 0 0; font-weight: 600; }
+.slider-row input[type="range"] { flex: 1; accent-color: var(--yellow-dark); height: 1.5rem; cursor: pointer; }
+.slider-row output { min-width: 3rem; text-align: right; color: var(--navy); font-weight: 700; }
+.mission-list { display: grid; gap: 1rem; margin: 1rem 0; padding: 0; list-style: none; }
+.mission-head { display: flex; align-items: center; gap: .75rem; }
+.mission-head input {
+  flex: 1; padding: .55rem; border: 1px solid #cbd4e1; border-radius: .4rem; background: #fff; font: inherit;
+}
+.mission-head .link-danger { margin-left: 0; }
+@media (max-width: 600px) {
+  .progress-block { flex-direction: column; align-items: flex-start; }
+  .mission-readonly { width: 100%; }
+}

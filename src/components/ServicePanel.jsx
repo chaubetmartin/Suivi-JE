@@ -19,6 +19,7 @@ export default function ServicePanel({ service, session, texts, saveText }) {
   const [names, setNames] = useState({});
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
+  const [sousMissions, setSousMissions] = useState([]);
   const [selectedMember, setSelectedMember] = useState(null);
   const [files, setFiles] = useState([]);
   // true tant que la table "fichiers" n'a pas de colonne pole_id :
@@ -69,6 +70,8 @@ export default function ServicePanel({ service, session, texts, saveText }) {
   const loadComments = useCallback(async () => {
     const { data } = await supabase.from("projet_commentaires").select("*").order("cree_le");
     setComments(data || []);
+    const missions = await supabase.from("projet_sous_missions").select("*").order("position");
+    setSousMissions(missions.data || []);
   }, []);
 
   useEffect(() => {
@@ -210,6 +213,7 @@ export default function ServicePanel({ service, session, texts, saveText }) {
               onClick={() => setOpenProjectId(null)}>×</button>
             <ProjectCard projet={openedProject} poleLabel={service.label} names={names} userId={user.id}
               comments={comments.filter((c) => c.projet_id === openedProject.id)}
+              sousMissions={sousMissions.filter((m) => m.projet_id === openedProject.id)}
               onChange={reloadProjects} />
           </div>
         )}

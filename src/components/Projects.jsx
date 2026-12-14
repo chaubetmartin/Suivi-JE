@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import AddProjectButton from "./AddProjectButton";
 import Coverflow from "./Coverflow";
+import ProgressDonut from "./ProgressDonut";
+import { projectProgress } from "../progress";
 import { SERVICES } from "../services";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
@@ -76,9 +78,10 @@ function Comments({ projet, comments, names, userId, onChange }) {
   );
 }
 
-export function ProjectCard({ projet, poleLabel, comments, names, userId, onChange }) {
+export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], names, userId, onChange }) {
   const author = names[projet.auteur_id] || "Membre";
   const cover = imageUrl(projet.image_path);
+  const progress = projectProgress(projet, sousMissions);
 
   async function remove() {
     if (!window.confirm("Supprimer ce projet et ses commentaires ?")) return;
@@ -109,10 +112,23 @@ export function ProjectCard({ projet, poleLabel, comments, names, userId, onChan
         </header>
         {poleLabel && <span className="pole-badge">{poleLabel}</span>}
         <h3>{projet.nom_affaire}</h3>
-        {projet.avancement != null && (
-          <div className="progress" role="progressbar" aria-valuenow={projet.avancement}
-            aria-valuemin="0" aria-valuemax="100" aria-label="Avancement">
-            <span style={{ width: `${projet.avancement}%` }} />
+        {progress != null && (
+          <div className="progress-block">
+            <ProgressDonut value={progress} size={92} />
+            {sousMissions.length > 0 && (
+              <ul className="mission-readonly" aria-label="Sous-missions">
+                {sousMissions.map((mission) => (
+                  <li key={mission.id}>
+                    <span>{mission.titre}</span>
+                    <span className="mission-bar" role="progressbar" aria-valuenow={mission.avancement}
+                      aria-valuemin="0" aria-valuemax="100" aria-label={mission.titre}>
+                      <i style={{ width: `${mission.avancement}%` }} />
+                    </span>
+                    <b>{mission.avancement}%</b>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
         {projet.description && <p className="project-description">{projet.description}</p>}
@@ -126,19 +142,22 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
   const userId = session.user.id;
   const [projets, setProjets] = useState([]);
   const [comments, setComments] = useState([]);
+  const [sousMissions, setSousMissions] = useState([]);
   const [names, setNames] = useState({});
   const [poles, setPoles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const [p, c, n, poleRows] = await Promise.all([
+    const [p, c, n, poleRows, missions] = await Promise.all([
       supabase.from("projets").select("*").order("cree_le", { ascending: false }),
       supabase.from("projet_commentaires").select("*").order("cree_le"),
       supabase.from("profils").select("id, nom_prenom"),
       supabase.from("poles").select("id, cle"),
+      supabase.from("projet_sous_missions").select("*").order("position"),
     ]);
     setPoles(poleRows.data || []);
+    setSousMissions(missions.data || []);
     if (p.error) {
       setError(p.error.code === "42P01" || p.error.code === "PGRST205"
         ? "La table des projets n'existe pas encore : lancez supabase/migrations/002_projets_et_commentaires.sql dans Supabase."
@@ -213,7 +232,8 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
         <section className="project-feed" aria-label="Projet sélectionné">
           {current && (
             <ProjectCard key={current.id} projet={current} poleLabel={poleLabels[current.pole_id]} names={names} userId={userId} onChange={load}
-              comments={comments.filter((c) => c.projet_id === current.id)} />
+              comments={comments.filter((c) => c.projet_id === current.id)}
+              sousMissions={sousMissions.filter((m) => m.projet_id === current.id)} />
           )}
         </section>
         <AddProjectButton userId={userId} poleIds={publishPoleIds} onPublished={published} />

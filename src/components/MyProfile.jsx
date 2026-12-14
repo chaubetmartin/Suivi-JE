@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import { SERVICES } from "../services";
 import AddProjectButton from "./AddProjectButton";
+import ProgressDonut from "./ProgressDonut";
+import ProgressEditor from "./ProgressEditor";
 import { imageUrl } from "./Projects";
+import { projectProgress } from "../progress";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
@@ -107,6 +110,8 @@ export default function MyProfile({ session, profileName, allowedPoleIds, onOpen
   const [poles, setPoles] = useState([]);
   const [commentCounts, setCommentCounts] = useState({});
   const [editingId, setEditingId] = useState(null);
+  const [progressId, setProgressId] = useState(null);
+  const [sousMissions, setSousMissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -120,6 +125,9 @@ export default function MyProfile({ session, profileName, allowedPoleIds, onOpen
     setProjets(mine);
     setPoles(poleRows.data || []);
     if (mine.length) {
+      const missions = await supabase.from("projet_sous_missions").select("*")
+        .in("projet_id", mine.map((projet) => projet.id)).order("position");
+      setSousMissions(missions.data || []);
       const { data } = await supabase.from("projet_commentaires").select("projet_id")
         .in("projet_id", mine.map((projet) => projet.id));
       const counts = {};
@@ -175,6 +183,8 @@ export default function MyProfile({ session, profileName, allowedPoleIds, onOpen
       <ul className="my-projects">
         {projets.map((projet) => {
           const cover = imageUrl(projet.image_path);
+          const missions = sousMissions.filter((m) => m.projet_id === projet.id);
+          const progress = projectProgress(projet, missions);
           return (
             <li key={projet.id} className="my-project">
               {cover
@@ -194,8 +204,25 @@ export default function MyProfile({ session, profileName, allowedPoleIds, onOpen
                       {(commentCounts[projet.id] || 0) > 1 ? "s" : ""}
                     </p>
                     {projet.description && <p className="project-description">{projet.description}</p>}
+                    {progressId === projet.id ? (
+                      <ProgressEditor projet={projet} sousMissions={missions}
+                        onCancel={() => setProgressId(null)}
+                        onSaved={() => { setProgressId(null); load(); }} />
+                    ) : progress != null && (
+                      <div className="my-project-progress">
+                        <ProgressDonut value={progress} size={64} />
+                        <span>
+                          {missions.length
+                            ? `${missions.length} sous-mission${missions.length > 1 ? "s" : ""}`
+                            : "Avancement global"}
+                        </span>
+                      </div>
+                    )}
                     <div className="my-project-actions">
                       <button type="button" className="action-btn" onClick={() => setEditingId(projet.id)}>Modifier</button>
+                      <button type="button" className="action-btn secondary" onClick={() => setProgressId(projet.id)}>
+                        Avancement
+                      </button>
                       <button type="button" className="text-button" onClick={() => onOpenProject(projet.id)}>
                         Voir les commentaires
                       </button>
