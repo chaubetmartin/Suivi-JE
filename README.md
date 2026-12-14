@@ -33,6 +33,6 @@ Dans Authentication > URL Configuration, l'adresse du site doit figurer dans « 
 3. ~~Checker le fonctionnement du nom-prénom~~
 4. Mettre une structure type VS Code pour l'enregistrement de dossiers et fichiers
 5. Pouvoir mettre des dossiers en projet avec pourcentage et case à cocher (projets par pôle + commentaires faits, pourcentage à brancher)
-6. Choisir les permissions de chaque membre (accès par pôle : table acces_poles, script 006 ; chacun modifie ses projets depuis « Mon profil », script 008 ; avancement par sous-missions et camembert, script 009)
+6. Choisir les permissions de chaque membre (accès par pôle : table acces_poles, script 006 ; chacun modifie ses projets depuis « Mon profil », script 008 ; avancement par sous-missions et camembert, script 009) ; titres modifiables par les administrateurs seulement (table administrateurs, script 010)
 7. Système de publication de fin de projet et réponses
 8. À la une !

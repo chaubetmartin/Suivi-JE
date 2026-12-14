@@ -18,7 +18,7 @@ function displayName(path) {
   return path.split("/").pop().replace(/^\d+-/, "");
 }
 
-export default function ServicePanel({ service, session, texts, saveText }) {
+export default function ServicePanel({ service, session, texts, saveText, canEdit = false, onChanged = () => {} }) {
   const [poleId, setPoleId] = useState(null);
   const [members, setMembers] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -115,6 +115,7 @@ export default function ServicePanel({ service, session, texts, saveText }) {
       : await supabase.from("adhesions").insert({ pole_id: poleId });
     if (result.error) setNotice("Action impossible : " + result.error.message);
     await loadMembers(poleId);
+    onChanged();
     setBusy(false);
   }
 
@@ -149,11 +150,11 @@ export default function ServicePanel({ service, session, texts, saveText }) {
 
   return (
     <section className="content-card" aria-labelledby={`${service.id}-title`}>
-      <h2 id={`${service.id}-title`} contentEditable suppressContentEditableWarning
+      <h2 id={`${service.id}-title`} contentEditable={canEdit} suppressContentEditableWarning
         onBlur={(e) => saveText(`${service.key}-titre`, e.currentTarget.textContent)}>
         {texts[`${service.key}-titre`] || service.label}
       </h2>
-      <p contentEditable suppressContentEditableWarning
+      <p contentEditable={canEdit} suppressContentEditableWarning
         onBlur={(e) => saveText(`${service.key}-description`, e.currentTarget.textContent)}>
         {texts[`${service.key}-description`] || service.description}
       </p>

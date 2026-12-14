@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import { SERVICES } from "../services";
 import ProfileNameForm from "./ProfileNameForm";
@@ -11,16 +11,38 @@ export default function Portal({ session, onLogout }) {
   const [view, setView] = useState("projets");
   const [focusProjectId, setFocusProjectId] = useState(null);
   const [allowedPoleIds, setAllowedPoleIds] = useState([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [counts, setCounts] = useState({});
   const [activeService, setActiveService] = useState(SERVICES[0].id);
   const [profileName, setProfileName] = useState("");
   const [texts, setTexts] = useState({});
   const [loading, setLoading] = useState(true);
   const [savingKey, setSavingKey] = useState("");
 
+  // Nombre de membres et de projets de chaque pôle, affichés dans la barre de gauche
+  const refreshCounts = useCallback(async () => {
+    const [poles, adhesions, projets] = await Promise.all([
+      supabase.from("poles").select("id, cle"),
+      supabase.from("adhesions").select("pole_id"),
+      supabase.from("projets").select("pole_id"),
+    ]);
+    const keyById = Object.fromEntries((poles.data || []).map((pole) => [pole.id, pole.cle]));
+    const next = {};
+    const bump = (poleId, field) => {
+      const key = keyById[poleId];
+      if (!key) return;
+      next[key] = next[key] || { membres: 0, projets: 0 };
+      next[key][field] += 1;
+    };
+    (adhesions.data || []).forEach((row) => bump(row.pole_id, "membres"));
+    (projets.data || []).forEach((row) => bump(row.pole_id, "projets"));
+    setCounts(next);
+  }, []);
+
   useEffect(() => {
     let alive = true;
     async function initialize() {
-      const [{ data: profile }, { error: polesError }, { data: rows, error: textsError }, access] = await Promise.all([
+      const [{ data: profile }, { error: polesError }, { data: rows, error: textsError }, access, admin] = await Promise.all([
         supabase.from("profils").select("nom_prenom").eq("id", userId).maybeSingle(),
         supabase.from("poles").upsert(
           SERVICES.map((s) => ({ cle: s.id, nom: s.label })),
@@ -28,6 +50,7 @@ export default function Portal({ session, onLogout }) {
         ),
         supabase.from("textes").select("cle, contenu"),
         supabase.from("acces_poles").select("pole_id"),
+        supabase.from("administrateurs").select("user_id").eq("user_id", userId).maybeSingle(),
       ]);
       if (access.error) console.error("Accès aux pôles :", access.error.message);
       if (polesError) console.error("Préparation des services :", polesError.message);
@@ -35,12 +58,14 @@ export default function Portal({ session, onLogout }) {
       if (!alive) return;
       setProfileName(profile?.nom_prenom || "");
       setAllowedPoleIds((access.data || []).map((row) => row.pole_id));
+      setIsAdmin(Boolean(admin.data));
+      refreshCounts();
       setTexts(Object.fromEntries((rows || []).map((r) => [r.cle, r.contenu])));
       setLoading(false);
     }
     initialize();
     return () => { alive = false; };
-  }, [userId]);
+  }, [userId, refreshCounts]);
 
   async function saveText(key, value) {
     if ((texts[key] ?? null) === value) return;
@@ -76,11 +101,11 @@ export default function Portal({ session, onLogout }) {
         </div>
       </header>
       <main className="page" id="accueil">
-        <h1 contentEditable suppressContentEditableWarning
+        <h1 contentEditable={isAdmin} suppressContentEditableWarning
           onBlur={(e) => saveText(titleKey, e.currentTarget.textContent)}>
           {texts[titleKey] || "Bienvenue sur votre espace"}
         </h1>
-        <p className="page-intro" contentEditable suppressContentEditableWarning
+        <p className="page-intro" contentEditable={isAdmin} suppressContentEditableWarning
           onBlur={(e) => saveText(introKey, e.currentTarget.textContent)}>
           {texts[introKey] || "Sélectionnez un service pour accéder à son espace."}
         </p>
@@ -89,7 +114,7 @@ export default function Portal({ session, onLogout }) {
           <button type="button" aria-current={view === "projets" ? "page" : undefined}
             onClick={() => { setFocusProjectId(null); setView("projets"); }}>Projets des membres</button>
           <button type="button" aria-current={view === "services" ? "page" : undefined}
-            onClick={() => setView("services")}>Services</button>
+            onClick={() => { setView("services"); refreshCounts(); }}>Services</button>
           <button type="button" aria-current={view === "profil" ? "page" : undefined}
             onClick={() => setView("profil")}>Mon profil</button>
         </nav>
@@ -101,16 +126,23 @@ export default function Portal({ session, onLogout }) {
         ) : (
           <div className="services-layout">
             <div className="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
-              {SERVICES.map((service) => (
-                <button key={service.id} className="tab" role="tab"
-                  aria-selected={activeService === service.id}
-                  onClick={() => setActiveService(service.id)}>
-                  {texts[`${service.key}-titre`] || service.label}
-                </button>
-              ))}
+              {SERVICES.map((service) => {
+                const count = counts[service.id] || { membres: 0, projets: 0 };
+                return (
+                  <button key={service.id} className="tab" role="tab"
+                    aria-selected={activeService === service.id}
+                    onClick={() => setActiveService(service.id)}>
+                    <span className="tab-label">{texts[`${service.key}-titre`] || service.label}</span>
+                    <span className="tab-counts">
+                      {count.membres} membre{count.membres > 1 ? "s" : ""} · {count.projets} projet{count.projets > 1 ? "s" : ""}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
             {SERVICES.filter((s) => s.id === activeService).map((service) => (
-              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText} />
+              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText}
+                canEdit={isAdmin} onChanged={refreshCounts} />
             ))}
           </div>
         )}
