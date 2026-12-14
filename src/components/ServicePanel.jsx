@@ -13,7 +13,7 @@ function displayName(path) {
   return path.split("/").pop().replace(/^\d+-/, "");
 }
 
-export default function ServicePanel({ service, session, texts, saveText }) {
+export default function ServicePanel({ service, session, texts, saveText, allowedPoleIds = [] }) {
   const [poleId, setPoleId] = useState(null);
   const [members, setMembers] = useState([]);
   const [projects, setProjects] = useState([]);
