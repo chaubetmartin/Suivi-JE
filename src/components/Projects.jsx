@@ -138,6 +138,24 @@ export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], na
   );
 }
 
+// Fenêtre qui s'ouvre au clic sur un projet ; se ferme avec la croix, Échap ou un clic à côté.
+function ProjectModal({ onClose, children }) {
+  useEffect(() => {
+    const onKey = (event) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="add-project-overlay" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="project-modal" role="dialog" aria-modal="true" aria-label="Détail du projet">
+        <button type="button" className="close-project" aria-label="Fermer" onClick={onClose}>×</button>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function Projects({ session, allowedPoleIds = [], initialProjectId = null }) {
   const userId = session.user.id;
   const [projets, setProjets] = useState([]);
@@ -180,7 +198,10 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
     return () => { alive = false; clearInterval(timer); };
   }, [load]);
 
-  const [selectedId, setSelectedId] = useState(initialProjectId);
+  // Un carrousel pour les projets en cours, un pour les projets terminés (100 %).
+  const [selectedActive, setSelectedActive] = useState(initialProjectId);
+  const [selectedDone, setSelectedDone] = useState(initialProjectId);
+  const [openId, setOpenId] = useState(initialProjectId);
   // pôle (identifiant en base) -> service du portail, et l'inverse
   const poleIds = Object.fromEntries(poles.map((pole) => [pole.cle, pole.id]));
   // Pôles dans lesquels ce membre a le droit de publier
@@ -188,56 +209,81 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
   const poleLabels = Object.fromEntries(
     poles.map((pole) => [pole.id, SERVICES.find((service) => service.id === pole.cle)?.label])
   );
-  const foundIndex = projets.findIndex((projet) => projet.id === selectedId);
-  const selected = foundIndex >= 0 ? foundIndex : 0;
-  const current = projets[selected];
+  const progressOf = (projet) => projectProgress(projet, sousMissions.filter((m) => m.projet_id === projet.id));
+  const activeProjects = projets.filter((projet) => (progressOf(projet) ?? 0) < 100);
+  const doneProjects = projets.filter((projet) => progressOf(projet) === 100);
+  const indexIn = (list, id) => Math.max(0, list.findIndex((projet) => projet.id === id));
+  const opened = projets.find((projet) => projet.id === openId);
 
   function published() {
-    setSelectedId(null);
+    setSelectedActive(null);
+    setSelectedDone(null);
     load();
   }
+
+  function renderSlide(projet) {
+    const cover = imageUrl(projet.image_path);
+    return (
+      <>
+        {cover
+          ? <img src={cover} alt="" draggable={false} />
+          : <span className="slide-placeholder" aria-hidden="true">{initials(projet.nom_affaire)}</span>}
+        <span className="slide-progress">
+          <ProgressDonut value={progressOf(projet) ?? 0} size={50} />
+        </span>
+        <span className="slide-caption">
+          <strong>{projet.nom_affaire}</strong>
+          <span>
+            {names[projet.auteur_id] || "Membre"}
+            {poleLabels[projet.pole_id] ? " · " + poleLabels[projet.pole_id] : ""}
+          </span>
+        </span>
+      </>
+    );
+  }
+
+  const carousels = [
+    { key: "active", title: "Projets en cours", empty: "Aucun projet en cours.", list: activeProjects,
+      selected: selectedActive, select: setSelectedActive },
+    { key: "done", title: "Projets terminés", empty: "Aucun projet terminé pour l'instant.", list: doneProjects,
+      selected: selectedDone, select: setSelectedDone },
+  ];
 
   return (
     <div className="projects">
       {error && <p className="message erreur" role="status">{error}</p>}
       {loading && <p className="loading">Chargement des projets…</p>}
-      {!loading && !error && projets.length === 0 && (
-        <p className="empty-files">Aucun projet publié pour l'instant. Soyez le premier !</p>
-      )}
-      <Coverflow
-        label="Projets des membres"
-        items={projets}
-        selected={selected}
-        onSelect={(index) => setSelectedId(projets[index]?.id ?? null)}
-        getKey={(p) => p.id}
-        renderItem={(projet) => {
-          const cover = imageUrl(projet.image_path);
-          return (
-            <>
-              {cover
-                ? <img src={cover} alt="" draggable={false} />
-                : <span className="slide-placeholder" aria-hidden="true">{initials(projet.nom_affaire)}</span>}
-              <span className="slide-caption">
-                <strong>{projet.nom_affaire}</strong>
-                <span>
-                  {names[projet.auteur_id] || "Membre"}
-                  {poleLabels[projet.pole_id] ? " · " + poleLabels[projet.pole_id] : ""}
-                </span>
-              </span>
-            </>
-          );
-        }}
-      />
-      <div className="projects-layout">
-        <section className="project-feed" aria-label="Projet sélectionné">
-          {current && (
-            <ProjectCard key={current.id} projet={current} poleLabel={poleLabels[current.pole_id]} names={names} userId={userId} onChange={load}
-              comments={comments.filter((c) => c.projet_id === current.id)}
-              sousMissions={sousMissions.filter((m) => m.projet_id === current.id)} />
+      {carousels.map((carousel) => (
+        <section key={carousel.key} className="carousel-section" aria-label={carousel.title}>
+          <h2 className="carousel-title">
+            {carousel.title} <span>{carousel.list.length}</span>
+          </h2>
+          {carousel.list.length ? (
+            <Coverflow
+              label={carousel.title}
+              items={carousel.list}
+              selected={indexIn(carousel.list, carousel.selected)}
+              onSelect={(index) => carousel.select(carousel.list[index]?.id ?? null)}
+              onOpen={(projet) => setOpenId(projet.id)}
+              getKey={(projet) => projet.id}
+              renderItem={renderSlide}
+            />
+          ) : (
+            !loading && !error && <p className="empty-files">{carousel.empty}</p>
           )}
         </section>
-        <AddProjectButton userId={userId} poleIds={publishPoleIds} onPublished={published} />
-      </div>
+      ))}
+
+      <AddProjectButton userId={userId} poleIds={publishPoleIds} onPublished={published} />
+
+      {opened && (
+        <ProjectModal onClose={() => setOpenId(null)}>
+          <ProjectCard projet={opened} poleLabel={poleLabels[opened.pole_id]} names={names} userId={userId}
+            onChange={() => { load(); }}
+            comments={comments.filter((c) => c.projet_id === opened.id)}
+            sousMissions={sousMissions.filter((m) => m.projet_id === opened.id)} />
+        </ProjectModal>
+      )}
     </div>
   );
 }

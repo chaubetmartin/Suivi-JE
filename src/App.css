@@ -411,3 +411,19 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
   .services-layout .tab[aria-selected="true"] { border-bottom-color: var(--yellow); }
   .tab-counts { display: none; }
 }
+
+/* Deux carrousels : projets en cours / terminés */
+.carousel-section { margin-bottom: 2.25rem; }
+.carousel-title { display: flex; align-items: center; gap: .6rem; margin: 0 0 .25rem; font-size: 1.35rem; }
+.carousel-title span {
+  min-width: 1.8rem; padding: .05rem .5rem; border-radius: 1rem; background: var(--yellow);
+  color: var(--navy); font-size: .85rem; font-weight: 700; text-align: center;
+}
+.slide-progress {
+  position: absolute; top: .6rem; right: .6rem; display: grid; place-items: center; padding: 3px;
+  border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+}
+.project-modal { position: relative; width: min(760px, 100%); border-radius: .85rem; background: #fff; overflow: hidden; }
+.project-modal .project-card { border: 0; box-shadow: none; border-radius: 0; }
+.project-modal .close-project { top: .75rem; right: .75rem; }
+.projects .add-project { margin-top: 0; }

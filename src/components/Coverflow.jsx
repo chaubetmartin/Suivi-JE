@@ -41,7 +41,7 @@ function CoverflowItem({ index, position, size, active, onSelect, children }) {
   );
 }
 
-export default function Coverflow({ items, selected, onSelect, renderItem, getKey, label }) {
+export default function Coverflow({ items, selected, onSelect, onOpen, renderItem, getKey, label }) {
   const size = useItemSize();
   const position = useMotionValue(selected);
   const count = items.length;
@@ -53,8 +53,11 @@ export default function Coverflow({ items, selected, onSelect, renderItem, getKe
     return () => controls.stop();
   }, [selected, position]);
 
+  // Clic sur la carte du centre : on l'ouvre ; sur une carte voisine : on la ramène au centre.
   function clickItem(index) {
-    if (!dragged.current) go(index);
+    if (dragged.current) return;
+    if (index === selected && onOpen) onOpen(items[index]);
+    else go(index);
   }
 
   function go(index) {
