@@ -9,6 +9,7 @@ export default function Portal({ session, onLogout }) {
   const userId = session.user.id;
   const [view, setView] = useState("projets");
   const [focusProjectId, setFocusProjectId] = useState(null);
+  const [allowedPoleIds, setAllowedPoleIds] = useState([]);
   const [activeService, setActiveService] = useState(SERVICES[0].id);
   const [profileName, setProfileName] = useState("");
   const [texts, setTexts] = useState({});
@@ -18,18 +19,21 @@ export default function Portal({ session, onLogout }) {
   useEffect(() => {
     let alive = true;
     async function initialize() {
-      const [{ data: profile }, { error: polesError }, { data: rows, error: textsError }] = await Promise.all([
+      const [{ data: profile }, { error: polesError }, { data: rows, error: textsError }, access] = await Promise.all([
         supabase.from("profils").select("nom_prenom").eq("id", userId).maybeSingle(),
         supabase.from("poles").upsert(
           SERVICES.map((s) => ({ cle: s.id, nom: s.label })),
           { onConflict: "cle", ignoreDuplicates: true }
         ),
         supabase.from("textes").select("cle, contenu"),
+        supabase.from("acces_poles").select("pole_id"),
       ]);
+      if (access.error) console.error("Accès aux pôles :", access.error.message);
       if (polesError) console.error("Préparation des services :", polesError.message);
       if (textsError) console.error("Chargement des textes :", textsError.message);
       if (!alive) return;
       setProfileName(profile?.nom_prenom || "");
+      setAllowedPoleIds((access.data || []).map((row) => row.pole_id));
       setTexts(Object.fromEntries((rows || []).map((r) => [r.cle, r.contenu])));
       setLoading(false);
     }
@@ -81,7 +85,7 @@ export default function Portal({ session, onLogout }) {
             onClick={() => setView("services")}>Services</button>
         </nav>
         {view === "projets" ? (
-          <Projects key={focusProjectId || "all"} session={session} initialProjectId={focusProjectId} />
+          <Projects key={focusProjectId || "all"} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
         ) : (
           <div className="services-layout">
             <div className="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
@@ -94,7 +98,8 @@ export default function Portal({ session, onLogout }) {
               ))}
             </div>
             {SERVICES.filter((s) => s.id === activeService).map((service) => (
-              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText} />
+              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText}
+                allowedPoleIds={allowedPoleIds} />
             ))}
           </div>
         )}

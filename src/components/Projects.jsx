@@ -122,7 +122,7 @@ export function ProjectCard({ projet, poleLabel, comments, names, userId, onChan
   );
 }
 
-export default function Projects({ session, initialProjectId = null }) {
+export default function Projects({ session, allowedPoleIds = [], initialProjectId = null }) {
   const userId = session.user.id;
   const [projets, setProjets] = useState([]);
   const [comments, setComments] = useState([]);
@@ -164,6 +164,8 @@ export default function Projects({ session, initialProjectId = null }) {
   const [selectedId, setSelectedId] = useState(initialProjectId);
   // pôle (identifiant en base) -> service du portail, et l'inverse
   const poleIds = Object.fromEntries(poles.map((pole) => [pole.cle, pole.id]));
+  // Pôles dans lesquels ce membre a le droit de publier
+  const publishPoleIds = Object.fromEntries(Object.entries(poleIds).filter(([, id]) => allowedPoleIds.includes(id)));
   const poleLabels = Object.fromEntries(
     poles.map((pole) => [pole.id, SERVICES.find((service) => service.id === pole.cle)?.label])
   );
@@ -214,7 +216,7 @@ export default function Projects({ session, initialProjectId = null }) {
               comments={comments.filter((c) => c.projet_id === current.id)} />
           )}
         </section>
-        <AddProjectButton userId={userId} poleIds={poleIds} onPublished={published} />
+        <AddProjectButton userId={userId} poleIds={publishPoleIds} onPublished={published} />
       </div>
     </div>
   );

@@ -36,7 +36,9 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
     if (insertError) {
       if (imagePath) await supabase.storage.from("projets").remove([imagePath]);
       setError(
-        insertError.code === "PGRST204" || insertError.code === "42703"
+        insertError.code === "42501"
+          ? "Vous n'avez pas le droit de publier dans ce pôle."
+          : insertError.code === "PGRST204" || insertError.code === "42703"
           ? "Le pôle n'est pas encore géré par la base : lancez supabase/migrations/004_projets_par_pole.sql dans Supabase."
           : "Publication impossible : " + insertError.message
       );
@@ -50,6 +52,20 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
     onPublished();
   }
 
+  const allowedServices = SERVICES.filter((service) => service.pole && poleIds[service.id] != null);
+
+  if (!allowedServices.length) {
+    return (
+      <div className="project-form content-card">
+        <h2>Publier un projet</h2>
+        <p className="message">
+          Vous n'avez accès à aucun pôle pour publier. Demandez à un administrateur de vous donner l'accès
+          à votre pôle. Vous pouvez en attendant commenter les projets de tous les pôles.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <form className="project-form content-card" onSubmit={publish}>
       <h2>Publier un projet</h2>
@@ -59,7 +75,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
       <label htmlFor="pole-projet">Pôle</label>
       <select id="pole-projet" required value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
         <option value="" disabled>Choisir un pôle…</option>
-        {SERVICES.filter((service) => service.pole && poleIds[service.id] != null).map((service) => (
+        {allowedServices.map((service) => (
           <option key={service.id} value={service.id}>{service.label}</option>
         ))}
       </select>

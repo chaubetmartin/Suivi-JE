@@ -224,7 +224,8 @@ export default function ServicePanel({ service, session, texts, saveText }) {
         )}
       </div>
       {service.key === "profil" && (
-        <AddProjectButton userId={user.id} poleIds={poleIds} onPublished={reloadProjects} />
+        <AddProjectButton userId={user.id}
+          poleIds={Object.fromEntries(Object.entries(poleIds).filter(([, id]) => allowedPoleIds.includes(id)))} onPublished={reloadProjects} />
       )}
       {notice && <p className="message erreur" role="status">{notice}</p>}
     </section>
