@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { supabase } from "../supabase";
 
+const NETWORK_ERROR =
+  "Impossible de joindre le serveur Supabase. Vérifiez votre connexion et que le projet Supabase n'est pas en pause, puis réessayez.";
+
+// supabase-js renvoie « Failed to fetch » quand le navigateur n'arrive pas à joindre le serveur.
+function readableError(error) {
+  return /failed to fetch|networkerror|load failed/i.test(error?.message || "") ? NETWORK_ERROR : error?.message;
+}
+
 export default function Login({ linkError }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,7 +22,8 @@ export default function Login({ linkError }) {
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
     if (authError) {
       setError(true);
-      setMessage("Email ou mot de passe incorrect.");
+      const readable = readableError(authError);
+      setMessage(readable === NETWORK_ERROR ? NETWORK_ERROR : "Email ou mot de passe incorrect.");
     }
     // En cas de succès, App reçoit la nouvelle session via onAuthStateChange.
   }
@@ -31,7 +40,7 @@ export default function Login({ linkError }) {
       redirectTo: window.location.origin + window.location.pathname,
     });
     setError(Boolean(resetError));
-    setMessage(resetError?.message || "Un email de réinitialisation vous a été envoyé.");
+    setMessage(resetError ? readableError(resetError) : "Un email de réinitialisation vous a été envoyé.");
   }
 
   return (
