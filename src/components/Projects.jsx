@@ -231,6 +231,9 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
         {cover
           ? <img src={cover} alt="" draggable={false} />
           : <span className="slide-placeholder" aria-hidden="true">{initials(projet.nom_affaire)}</span>}
+        <span className="slide-author">
+          <Avatar name={names[projet.auteur_id]} url={photos[projet.auteur_id]} />
+        </span>
         <span className="slide-progress">
           <ProgressDonut value={progressOf(projet) ?? 0} size={50} />
         </span>
