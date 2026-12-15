@@ -28,6 +28,21 @@ export default function Login({ linkError }) {
     // En cas de succès, App reçoit la nouvelle session via onAuthStateChange.
   }
 
+  // Connexion avec Slack : Supabase envoie vers Slack, puis ramène ici.
+  // Le compte Slack doit avoir la même adresse email qu'un compte du portail.
+  async function loginWithSlack() {
+    setMessage("");
+    setError(false);
+    const { error: slackError } = await supabase.auth.signInWithOAuth({
+      provider: "slack_oidc",
+      options: { redirectTo: window.location.origin + window.location.pathname },
+    });
+    if (slackError) {
+      setError(true);
+      setMessage(readableError(slackError));
+    }
+  }
+
   async function forgotPassword() {
     setMessage("");
     setError(false);
@@ -57,6 +72,10 @@ export default function Login({ linkError }) {
           autoComplete="current-password"
           value={password} onChange={(e) => setPassword(e.target.value)} />
         <button type="submit" className="primary-button">Se connecter</button>
+        <p className="login-separator">ou</p>
+        <button type="button" className="slack-button" onClick={loginWithSlack}>
+          Se connecter avec Slack
+        </button>
         <button type="button" className="text-button" onClick={forgotPassword}>
           Mot de passe oublié ?
         </button>
