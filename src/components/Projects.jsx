@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import AddProjectButton from "./AddProjectButton";
@@ -16,7 +17,7 @@ export function imageUrl(path) {
   return path ? supabase.storage.from("projets").getPublicUrl(path).data.publicUrl : null;
 }
 
-function Comments({ projet, comments, names, userId, onChange }) {
+function Comments({ projet, comments, names, photos, userId, onChange }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -53,7 +54,7 @@ function Comments({ projet, comments, names, userId, onChange }) {
         <ul>
           {comments.map((c) => (
             <li key={c.id}>
-              <span className="avatar small" aria-hidden="true">{initials(names[c.auteur_id] || "")}</span>
+              <Avatar size="small" name={names[c.auteur_id]} url={photos[c.auteur_id]} />
               <div>
                 <p className="comment-meta">
                   <strong>{names[c.auteur_id] || "Membre"}</strong>
@@ -78,7 +79,7 @@ function Comments({ projet, comments, names, userId, onChange }) {
   );
 }
 
-export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], names, userId, onChange }) {
+export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], names, photos = {}, userId, onChange }) {
   const author = names[projet.auteur_id] || "Membre";
   const cover = imageUrl(projet.image_path);
   const progress = projectProgress(projet, sousMissions);
@@ -101,7 +102,7 @@ export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], na
         : <div className="project-cover placeholder" aria-hidden="true">{initials(projet.nom_affaire)}</div>}
       <div className="project-body">
         <header className="project-author">
-          <span className="avatar" aria-hidden="true">{initials(author)}</span>
+          <Avatar name={author} url={photos[projet.auteur_id]} />
           <div>
             <strong>{author}</strong>
             <span>{dateFormat.format(new Date(projet.cree_le))}</span>
@@ -132,7 +133,7 @@ export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], na
           </div>
         )}
         {projet.description && <p className="project-description">{projet.description}</p>}
-        <Comments projet={projet} comments={comments} names={names} userId={userId} onChange={onChange} />
+        <Comments projet={projet} comments={comments} names={names} photos={photos} userId={userId} onChange={onChange} />
       </div>
     </article>
   );
@@ -162,6 +163,7 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
   const [comments, setComments] = useState([]);
   const [sousMissions, setSousMissions] = useState([]);
   const [names, setNames] = useState({});
+  const [photos, setPhotos] = useState({});
   const [poles, setPoles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -170,7 +172,7 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
     const [p, c, n, poleRows, missions] = await Promise.all([
       supabase.from("projets").select("*").order("cree_le", { ascending: false }),
       supabase.from("projet_commentaires").select("*").order("cree_le"),
-      supabase.from("profils").select("id, nom_prenom"),
+      supabase.from("profils").select("id, nom_prenom, avatar_url"),
       supabase.from("poles").select("id, cle"),
       supabase.from("projet_sous_missions").select("*").order("position"),
     ]);
@@ -186,6 +188,7 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
     setProjets(p.data || []);
     setComments(c.data || []);
     setNames(Object.fromEntries((n.data || []).map((x) => [x.id, x.nom_prenom || "Membre"])));
+    setPhotos(Object.fromEntries((n.data || []).filter((x) => x.avatar_url).map((x) => [x.id, x.avatar_url])));
     setLoading(false);
   }, []);
 
@@ -228,6 +231,9 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
         {cover
           ? <img src={cover} alt="" draggable={false} />
           : <span className="slide-placeholder" aria-hidden="true">{initials(projet.nom_affaire)}</span>}
+        <span className="slide-author">
+          <Avatar name={names[projet.auteur_id]} url={photos[projet.auteur_id]} />
+        </span>
         <span className="slide-progress">
           <ProgressDonut value={progressOf(projet) ?? 0} size={50} />
         </span>
@@ -278,7 +284,7 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
 
       {opened && (
         <ProjectModal onClose={() => setOpenId(null)}>
-          <ProjectCard projet={opened} poleLabel={poleLabels[opened.pole_id]} names={names} userId={userId}
+          <ProjectCard projet={opened} poleLabel={poleLabels[opened.pole_id]} names={names} photos={photos} userId={userId}
             onChange={() => { load(); }}
             comments={comments.filter((c) => c.projet_id === opened.id)}
             sousMissions={sousMissions.filter((m) => m.projet_id === opened.id)} />
