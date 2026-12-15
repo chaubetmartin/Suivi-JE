@@ -435,3 +435,4 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
   border-radius: .4rem; background: #fff; color: var(--navy); font-weight: 600;
 }
 .slack-button:hover { background: #f4f6fa; }
+img.avatar { object-fit: cover; border-radius: 50%; }

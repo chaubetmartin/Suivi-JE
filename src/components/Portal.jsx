@@ -15,6 +15,7 @@ export default function Portal({ session, onLogout }) {
   const [counts, setCounts] = useState({});
   const [activeService, setActiveService] = useState(SERVICES[0].id);
   const [profileName, setProfileName] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [texts, setTexts] = useState({});
   const [loading, setLoading] = useState(true);
   const [savingKey, setSavingKey] = useState("");
@@ -43,7 +44,7 @@ export default function Portal({ session, onLogout }) {
     let alive = true;
     async function initialize() {
       const [{ data: profile }, { error: polesError }, { data: rows, error: textsError }, access, admin] = await Promise.all([
-        supabase.from("profils").select("nom_prenom").eq("id", userId).maybeSingle(),
+        supabase.from("profils").select("nom_prenom, avatar_url").eq("id", userId).maybeSingle(),
         supabase.from("poles").upsert(
           SERVICES.map((s) => ({ cle: s.id, nom: s.label })),
           { onConflict: "cle", ignoreDuplicates: true }
@@ -56,7 +57,20 @@ export default function Portal({ session, onLogout }) {
       if (polesError) console.error("Préparation des services :", polesError.message);
       if (textsError) console.error("Chargement des textes :", textsError.message);
       if (!alive) return;
-      setProfileName(profile?.nom_prenom || "");
+      // Première connexion avec Slack : on reprend le nom et la photo de Slack
+      // uniquement là où le profil du site est encore vide.
+      const meta = session.user.user_metadata || {};
+      const slackName = (meta.full_name || meta.name || "").trim().replace(/\s+/g, " ").slice(0, 60);
+      const slackAvatar = meta.avatar_url || meta.picture || "";
+      const name = profile?.nom_prenom || slackName;
+      const avatar = profile?.avatar_url || slackAvatar;
+      if (name && (name !== profile?.nom_prenom || avatar !== (profile?.avatar_url || ""))) {
+        const { error: syncError } = await supabase
+          .from("profils").upsert({ id: userId, nom_prenom: name, avatar_url: avatar || null });
+        if (syncError) console.error("Reprise du profil Slack :", syncError.message);
+      }
+      setProfileName(name);
+      setAvatarUrl(avatar);
       setAllowedPoleIds((access.data || []).map((row) => row.pole_id));
       setIsAdmin(Boolean(admin.data));
       refreshCounts();
@@ -121,7 +135,7 @@ export default function Portal({ session, onLogout }) {
         {view === "projets" ? (
           <Projects key={focusProjectId || "all"} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
         ) : view === "profil" ? (
-          <MyProfile session={session} profileName={profileName} allowedPoleIds={allowedPoleIds}
+          <MyProfile session={session} profileName={profileName} avatarUrl={avatarUrl} allowedPoleIds={allowedPoleIds}
             onOpenProject={openProject} />
         ) : (
           <div className="services-layout">
