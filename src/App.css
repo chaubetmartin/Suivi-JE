@@ -544,3 +544,5 @@ input[type="file"] { color: var(--text-soft); }
 /* Filtre des projets d'un pôle par membre (plusieurs choix possibles) */
 .member-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 1rem; }
 .member-chip[aria-pressed="true"] { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+.member-chip:hover { background: var(--night-2); }
+.member-chip[aria-pressed="true"]:hover { background: var(--yellow-dark); }
