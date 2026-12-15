@@ -4,6 +4,7 @@ import { supabase } from "../supabase";
 import ProgressDonut from "./ProgressDonut";
 import { ProjectCard, imageUrl } from "./Projects";
 import { projectProgress } from "../progress";
+import { polesOfProject, groupCollaborators } from "../projectPoles";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
@@ -17,6 +18,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [projects, setProjects] = useState([]);
   const [names, setNames] = useState({});
   const [photos, setPhotos] = useState({});
+  const [collaborators, setCollaborators] = useState({});
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
   const [sousMissions, setSousMissions] = useState([]);
@@ -40,15 +42,17 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   }, []);
 
   const loadProjects = useCallback(async (id) => {
-    // Projets dont ce pôle est le pôle principal, plus ceux publiés aussi dans ce pôle.
-    const [main, extra] = await Promise.all([
-      supabase.from("projets").select("*").eq("pole_id", id),
-      supabase.from("projet_poles").select("projet_id").eq("pole_id", id),
+    // Projets de ce pôle : pôle principal, pôles ajoutés, ou pôle d'un membre avec qui l'auteur a travaillé.
+    const [all, extra, collabs, adhesions] = await Promise.all([
+      supabase.from("projets").select("*"),
+      supabase.from("projet_poles").select("projet_id, pole_id"),
+      supabase.from("projet_collaborateurs").select("projet_id, user_id"),
+      supabase.from("adhesions").select("pole_id, user_id"),
     ]);
-    const extraIds = (extra.data || []).map((row) => row.projet_id);
-    const more = extraIds.length ? await supabase.from("projets").select("*").in("id", extraIds) : { data: [] };
-    const byId = new Map([...(main.data || []), ...(more.data || [])].map((p) => [p.id, p]));
-    setProjects([...byId.values()].sort((a, b) => b.cree_le.localeCompare(a.cree_le)));
+    setCollaborators(groupCollaborators(collabs.data || []));
+    const list = (all.data || []).filter((projet) =>
+      polesOfProject(projet, extra.data || [], collabs.data || [], adhesions.data || []).has(id));
+    setProjects(list.sort((x, y) => y.cree_le.localeCompare(x.cree_le)));
   }, []);
 
   const loadComments = useCallback(async () => {
@@ -170,7 +174,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
           <div className="project-popup">
             <button type="button" className="close-project" aria-label="Fermer la carte du projet"
               onClick={() => setOpenProjectId(null)}>×</button>
-            <ProjectCard projet={openedProject} poleLabel={service.label} names={names} photos={photos} userId={user.id}
+            <ProjectCard projet={openedProject} poleLabel={service.label} names={names} photos={photos} collaborators={collaborators[openedProject.id]} userId={user.id}
               comments={comments.filter((c) => c.projet_id === openedProject.id)}
               sousMissions={sousMissions.filter((m) => m.projet_id === openedProject.id)}
               onChange={reloadProjects} />

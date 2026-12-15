@@ -1,3 +1,4 @@
+import { groupCollaborators } from "../projectPoles";
 import Avatar from "./Avatar";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
@@ -79,7 +80,7 @@ function Comments({ projet, comments, names, photos, userId, onChange }) {
   );
 }
 
-export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], names, photos = {}, userId, onChange }) {
+export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], names, photos = {}, collaborators = [], userId, onChange }) {
   const author = names[projet.auteur_id] || "Membre";
   const cover = imageUrl(projet.image_path);
   const progress = projectProgress(projet, sousMissions);
@@ -105,6 +106,9 @@ export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], na
           <Avatar name={author} url={photos[projet.auteur_id]} />
           <div>
             <strong>{author}</strong>
+            {collaborators.length > 0 && (
+              <span>avec {collaborators.map((id) => names[id] || "Membre").join(", ")}</span>
+            )}
             <span>{dateFormat.format(new Date(projet.cree_le))}</span>
           </div>
           {projet.auteur_id === userId && (
@@ -164,18 +168,21 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
   const [sousMissions, setSousMissions] = useState([]);
   const [names, setNames] = useState({});
   const [photos, setPhotos] = useState({});
+  const [collaborators, setCollaborators] = useState({});
   const [poles, setPoles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const [p, c, n, poleRows, missions] = await Promise.all([
+    const [p, c, n, poleRows, missions, collabs] = await Promise.all([
       supabase.from("projets").select("*").order("cree_le", { ascending: false }),
       supabase.from("projet_commentaires").select("*").order("cree_le"),
       supabase.from("profils").select("id, nom_prenom, avatar_url"),
       supabase.from("poles").select("id, cle"),
       supabase.from("projet_sous_missions").select("*").order("position"),
+      supabase.from("projet_collaborateurs").select("projet_id, user_id"),
     ]);
+    setCollaborators(groupCollaborators(collabs.data || []));
     setPoles(poleRows.data || []);
     setSousMissions(missions.data || []);
     if (p.error) {
@@ -284,7 +291,7 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
 
       {opened && (
         <ProjectModal onClose={() => setOpenId(null)}>
-          <ProjectCard projet={opened} poleLabel={poleLabels[opened.pole_id]} names={names} photos={photos} userId={userId}
+          <ProjectCard projet={opened} poleLabel={poleLabels[opened.pole_id]} names={names} photos={photos} collaborators={collaborators[opened.id]} userId={userId}
             onChange={() => { load(); }}
             comments={comments.filter((c) => c.projet_id === opened.id)}
             sousMissions={sousMissions.filter((m) => m.projet_id === opened.id)} />
