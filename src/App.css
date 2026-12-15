@@ -541,9 +541,6 @@ input[type="file"] { color: var(--text-soft); }
 .pole-badge { color: var(--black); }
 .coverflow-item.active { outline-color: var(--yellow); }
 
-/* Filtre des projets d'un pôle par membre (curseur) */
-.member-filter { display: grid; grid-template-columns: auto minmax(120px, 1fr) auto; align-items: center; gap: .75rem; margin: .75rem 0 1rem; }
-.member-filter label { margin: 0; font-weight: 600; }
-.member-filter input[type="range"] { accent-color: var(--yellow); height: 1.5rem; cursor: pointer; }
-.member-filter-value { display: inline-flex; align-items: center; gap: .5rem; min-width: 9rem; font-weight: 700; color: var(--yellow); }
-@media (max-width: 600px) { .member-filter { grid-template-columns: minmax(0, 1fr); } }
+/* Filtre des projets d'un pôle par membre (plusieurs choix possibles) */
+.member-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 1rem; }
+.member-chip[aria-pressed="true"] { background: var(--yellow); color: var(--black); border-color: var(--yellow); }

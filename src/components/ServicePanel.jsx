@@ -20,8 +20,8 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
   const [sousMissions, setSousMissions] = useState([]);
-  // Filtre par membre : 0 = tous les projets, 1..n = un membre précis (curseur).
-  const [memberStep, setMemberStep] = useState(0);
+  // Filtre par membre : liste vide = tous les projets, sinon les projets des membres cochés.
+  const [pickedIds, setPickedIds] = useState([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const user = session.user;
@@ -95,9 +95,9 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const filterMembers = [...new Set([...members.map((m) => m.userId), ...projects.map((p) => p.auteur_id)])]
     .map((id) => ({ userId: id, name: names[id] || "Membre" }))
     .sort((x, y) => x.name.localeCompare(y.name, "fr"));
-  const step = Math.min(memberStep, filterMembers.length);
-  const filterMember = step > 0 ? filterMembers[step - 1] : null;
-  const shownProjects = filterMember ? projects.filter((p) => p.auteur_id === filterMember.userId) : projects;
+  const shownProjects = pickedIds.length ? projects.filter((p) => pickedIds.includes(p.auteur_id)) : projects;
+  const togglePicked = (id) =>
+    setPickedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
   return (
     <section className="content-card" aria-labelledby={`${service.id}-title`}>
@@ -116,16 +116,16 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
       <div className="pole-projects">
         <h3>Projets du pôle</h3>
         {filterMembers.length > 0 && (
-          <div className="member-filter">
-            <label htmlFor={`${service.id}-filtre`}>Filtrer par membre</label>
-            <input id={`${service.id}-filtre`} type="range" min="0" max={filterMembers.length} step="1"
-              value={step} onChange={(e) => setMemberStep(Number(e.target.value))}
-              aria-valuetext={filterMember ? filterMember.name : "Tous les membres"} />
-            <output className="member-filter-value">
-              {filterMember
-                ? <><Avatar size="small" name={filterMember.name} url={photos[filterMember.userId]} /> {filterMember.name}</>
-                : "Tous les membres"}
-            </output>
+          <div className="member-filter" role="group" aria-label="Filtrer par membre">
+            <button type="button" className="member-chip" aria-pressed={pickedIds.length === 0}
+              onClick={() => setPickedIds([])}>Tous</button>
+            {filterMembers.map((member) => (
+              <button key={member.userId} type="button" className="member-chip"
+                aria-pressed={pickedIds.includes(member.userId)} onClick={() => togglePicked(member.userId)}>
+                <Avatar size="small" name={member.name} url={photos[member.userId]} />
+                {member.name}
+              </button>
+            ))}
           </div>
         )}
         {shownProjects.length ? (
@@ -159,7 +159,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
               );
             })}
           </ul>
-        ) : <p className="empty-files">{filterMember ? "Aucun projet de ce membre dans ce pôle." : "Aucun projet publié dans ce pôle."}</p>}
+        ) : <p className="empty-files">{pickedIds.length ? "Aucun projet des membres choisis dans ce pôle." : "Aucun projet publié dans ce pôle."}</p>}
         {openedProject && (
           <div className="project-popup">
             <button type="button" className="close-project" aria-label="Fermer la carte du projet"
