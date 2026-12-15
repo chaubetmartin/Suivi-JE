@@ -10,7 +10,7 @@ export default function ProgressDonut({ value, size = 96, label = "Avancement" }
     <div className="donut" style={{ width: size, height: size }} role="img"
       aria-label={`${label} : ${percent} %`}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle cx={center} cy={center} r={radius} fill="none" stroke="#e0e6ef" strokeWidth={stroke} />
+        <circle cx={center} cy={center} r={radius} fill="none" stroke="#1c2a4a" strokeWidth={stroke} />
         <circle cx={center} cy={center} r={radius} fill="none" stroke="var(--yellow-dark)"
           strokeWidth={stroke} strokeLinecap={percent > 0 && percent < 100 ? "round" : "butt"}
           strokeDasharray={`${(percent / 100) * circumference} ${circumference}`}

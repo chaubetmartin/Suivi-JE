@@ -453,35 +453,90 @@ input[type="file"]::file-selector-button {
 }
 input[type="file"]:hover::file-selector-button { background: var(--yellow-dark); }
 
-/* ===== Esthétique globale : noir · jaune · bleu ===== */
+
+/* ===== Thème sombre : noir et bleu foncé, contours jaunes, textes blancs ===== */
 :root {
-  --black: #0b0d12;
-  --black-soft: #161a22;
-  background: #eef3fa;
+  --black: #07090e;
+  --night: #0d1a33;      /* bleu foncé des cartes et panneaux */
+  --night-2: #12254a;    /* bleu foncé un peu plus clair (survols, champs) */
+  --text: #f4f7fc;
+  --text-soft: #b9c6dd;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--black);
 }
-body { background: #eef3fa; }
+body { background: linear-gradient(160deg, var(--black) 0%, #0a1226 60%, #0d1a33 100%) fixed; color: var(--text); }
+h1, h2, h3, h4, strong, label, .carousel-title, .progress-editor h4, .pole-card-body > strong { color: var(--text); }
+p, em, .page-intro, .content-card p, .loading, .saving, .comments-count, .project-description,
+.my-profile-head p, .my-project-progress, .pole-card-foot, .pole-card-body em, .pole-projects li em,
+.progress-editor p, .login-separator { color: var(--text-soft); }
 
-/* Noir : bandeau du haut, barre des pôles, écran de connexion */
-.site-header { background: var(--black); border-bottom: 4px solid var(--yellow); }
-.brand { letter-spacing: .02em; }
-.logout-button:hover { border-color: var(--yellow); color: var(--yellow); }
-.login-page { background: radial-gradient(circle at 30% 20%, #1b5db3 0, #0b0d12 60%); }
-.login-card { border-top: 5px solid var(--yellow); box-shadow: 0 12px 40px rgb(0 0 0 / 45%); }
-.services-layout .tabs { background: var(--black); }
-.services-layout .tab { color: #c3cde0; }
-.services-layout .tab:hover, .services-layout .tab:focus-visible { background: var(--black-soft); color: var(--yellow); }
-.services-layout .tab[aria-selected="true"] { background: var(--blue); color: #fff; border-left-color: var(--yellow); }
+/* Bandeau et connexion */
+.site-header { background: var(--black); border-bottom: 3px solid var(--yellow); }
+.login-page { background: radial-gradient(circle at 30% 20%, #1b5db3 0, #07090e 62%); }
+.login-card { background: var(--night); border: 1px solid var(--yellow); border-top: 5px solid var(--yellow);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 55%); }
+.login-brand { color: var(--text); }
 
-/* Bleu : navigation, liens, titres, boutons secondaires */
-.view-nav { border-bottom: 2px solid var(--black); }
-.view-nav button { color: #2b3548; }
-.view-nav button[aria-current="page"] { color: var(--blue-dark); border-bottom-color: var(--yellow-dark); }
-.carousel-title { color: var(--black); }
-h1, h2, h3 { color: var(--black); }
-.action-btn { background: var(--blue); border-color: var(--blue); }
-.action-btn[aria-selected="true"] { background: var(--black); border-color: var(--black); color: var(--yellow); }
-.content-card { border-top: 3px solid var(--blue); }
+/* Panneaux, cartes, fenêtres : bleu foncé + contour jaune */
+.tabs, .content-card, .project-card, .project-modal, .my-project, .pole-card,
+.pole-projects li button, .progress-editor, .project-popup {
+  background: var(--night); border: 1px solid var(--yellow); color: var(--text);
+}
+.content-card { border-top: 3px solid var(--yellow); box-shadow: 0 6px 22px rgb(0 0 0 / 40%); }
+.pole-projects .pole-card:hover, .pole-projects li button:hover { background: var(--night-2); box-shadow: 0 8px 22px rgb(0 0 0 / 50%); }
+.member-panel, .pole-projects, .project-comments, .view-nav { border-color: rgb(255 201 40 / 45%); }
+.project-modal .project-card { background: var(--night); border: 0; }
 
-/* Jaune : boutons principaux et pastilles (déjà en place), survols */
-.primary-button, .join-button { color: var(--black); }
-.slide-progress, .slide-author { box-shadow: 0 2px 8px rgb(0 0 0 / 45%); }
+/* Barre des pôles */
+.services-layout .tabs { background: var(--black); border: 1px solid var(--yellow); border-right: 0; }
+.services-layout .tab { color: var(--text-soft); }
+.services-layout .tab:hover, .services-layout .tab:focus-visible { background: var(--night-2); color: var(--yellow); }
+.services-layout .tab[aria-selected="true"] { background: var(--night-2); color: #fff; border-left-color: var(--yellow); }
+.tab { color: var(--text-soft); }
+.tab:hover, .tab:focus-visible { background: var(--night-2); color: var(--yellow); }
+.tab[aria-selected="true"] { background: var(--night-2); color: #fff; }
+.services-layout .content-card { border-left: 1px solid var(--yellow); }
+
+/* Navigation Projets / Mon profil */
+.view-nav button { color: var(--text-soft); }
+.view-nav button:hover { color: var(--yellow); }
+.view-nav button[aria-current="page"] { color: #fff; border-bottom-color: var(--yellow); }
+
+/* Champs de formulaire */
+.login-card input, .project-form input:not([type="file"]), .project-form textarea, .project-form select,
+.comment-form input, .project-edit input:not([type="file"]):not([type="checkbox"]), .project-edit textarea,
+.project-edit select, .mission-list input:not([type="range"]):not([type="checkbox"]) {
+  background: var(--black); color: var(--text); border: 1px solid rgb(255 201 40 / 60%);
+}
+input::placeholder, textarea::placeholder { color: #7f8eab; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--yellow); border-color: var(--yellow); }
+input[type="file"] { color: var(--text-soft); }
+
+/* Boutons : jaune (principal), bleu (secondaire), contour (neutre) */
+.primary-button, .join-button, .comment-form button { background: var(--yellow); color: var(--black); border-color: var(--yellow-dark); }
+.primary-button:disabled, .comment-form button:disabled { background: #5a4a12; border-color: #7a6418; color: #d9c777; }
+.action-btn { background: var(--blue); border: 1px solid var(--yellow); color: #fff; }
+.action-btn:hover { background: var(--blue-dark); }
+.action-btn[aria-selected="true"] { background: var(--black); color: var(--yellow); }
+.text-button, .file-link { color: var(--yellow); }
+.logout-button { border-color: var(--yellow); color: var(--yellow); }
+.logout-button:hover { background: var(--yellow); color: var(--black); }
+.slack-button { background: var(--black); color: var(--text); border: 1px solid var(--yellow); }
+.slack-button:hover { background: var(--night-2); }
+.member-chip { background: var(--night); color: var(--text); border-color: rgb(255 201 40 / 60%); }
+.member-chip[aria-selected="true"] { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+.supprimer-fichier { background: transparent; }
+.link-danger, .erreur { color: #ff8a7a; }
+.ok { color: #6fdc9b; }
+.error-details { background: #2a1210; color: #ffb4a8; }
+
+/* Avancement, pastilles, repères */
+.progress, .mission-bar { background: #1c2a4a; }
+.mission-readonly b, .slider-row output { color: var(--yellow); }
+.donut-value { color: var(--text); }
+.coverflow-arrow { background: var(--night); color: var(--yellow); border-color: var(--yellow); }
+.carousel-title span { color: var(--black); }
+.slide-progress, .slide-author { background: var(--night); box-shadow: 0 2px 8px rgb(0 0 0 / 60%); border: 1px solid var(--yellow); }
+.pole-badge { color: var(--black); }
+.coverflow-item.active { outline-color: var(--yellow); }
