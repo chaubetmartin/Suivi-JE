@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import ProgressDonut from "./ProgressDonut";
@@ -23,6 +24,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [members, setMembers] = useState([]);
   const [projects, setProjects] = useState([]);
   const [names, setNames] = useState({});
+  const [photos, setPhotos] = useState({});
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
   const [sousMissions, setSousMissions] = useState([]);
@@ -39,11 +41,12 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const loadMembers = useCallback(async (id) => {
     const [{ data: adhesions }, { data: profils }] = await Promise.all([
       supabase.from("adhesions").select("user_id, cree_le").eq("pole_id", id).order("cree_le"),
-      supabase.from("profils").select("id, nom_prenom"),
+      supabase.from("profils").select("id, nom_prenom, avatar_url"),
     ]);
     const nameById = Object.fromEntries((profils || []).map((p) => [p.id, p.nom_prenom || "Membre"]));
     const list = (adhesions || []).map((a) => ({ userId: a.user_id, name: nameById[a.user_id] || "Membre" }));
     setNames(nameById);
+    setPhotos(Object.fromEntries((profils || []).filter((p) => p.avatar_url).map((p) => [p.id, p.avatar_url])));
     setMembers(list);
     setSelectedMember((current) =>
       list.some((m) => m.userId === current) ? current : (list[0]?.userId || null));
@@ -170,7 +173,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
                 aria-selected={selectedMember === member.userId}
                 className="member-chip"
                 onClick={() => setSelectedMember(member.userId)}>
-                <span className="avatar small" aria-hidden="true">{initials(member.name)}</span>
+                <Avatar size="small" name={member.name} url={photos[member.userId]} />
                 {member.name}
               </button>
             ))}
@@ -217,7 +220,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
                     <span className="pole-card-body">
                       <strong>{projet.nom_affaire}</strong>
                       <span className="pole-card-author">
-                        <span className="avatar small" aria-hidden="true">{initials(author)}</span>
+                        <Avatar size="small" name={author} url={photos[projet.auteur_id]} />
                         <span>{author} · {dateFormat.format(new Date(projet.cree_le))}</span>
                       </span>
                       {projet.description && <em>{projet.description}</em>}
@@ -236,7 +239,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
           <div className="project-popup">
             <button type="button" className="close-project" aria-label="Fermer la carte du projet"
               onClick={() => setOpenProjectId(null)}>×</button>
-            <ProjectCard projet={openedProject} poleLabel={service.label} names={names} userId={user.id}
+            <ProjectCard projet={openedProject} poleLabel={service.label} names={names} photos={photos} userId={user.id}
               comments={comments.filter((c) => c.projet_id === openedProject.id)}
               sousMissions={sousMissions.filter((m) => m.projet_id === openedProject.id)}
               onChange={reloadProjects} />
