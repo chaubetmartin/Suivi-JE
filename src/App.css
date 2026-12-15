@@ -444,3 +444,11 @@ img.avatar { object-fit: cover; border-radius: 50%; }
 }
 .slide-author .avatar { width: 2.8rem; height: 2.8rem; font-size: 1rem; }
 .coverflow-item .slide-author img { width: 2.8rem; height: 2.8rem; }
+
+/* Bouton « Choisir un fichier » : même style que les autres boutons du site */
+input[type="file"] { font: inherit; color: #5a6a80; }
+input[type="file"]::file-selector-button {
+  margin-right: .75rem; padding: .55rem .85rem; border: 1px solid var(--yellow-dark); border-radius: .4rem;
+  background: var(--yellow); color: var(--navy); font: inherit; font-weight: 600; cursor: pointer;
+}
+input[type="file"]:hover::file-selector-button { background: var(--yellow-dark); }
