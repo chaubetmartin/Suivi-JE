@@ -22,10 +22,11 @@ export default function Portal({ session, onLogout }) {
 
   // Nombre de membres et de projets de chaque pôle, affichés dans la barre de gauche
   const refreshCounts = useCallback(async () => {
-    const [poles, adhesions, projets] = await Promise.all([
+    const [poles, adhesions, projets, extras] = await Promise.all([
       supabase.from("poles").select("id, cle"),
       supabase.from("adhesions").select("pole_id"),
       supabase.from("projets").select("pole_id"),
+      supabase.from("projet_poles").select("pole_id"),
     ]);
     const keyById = Object.fromEntries((poles.data || []).map((pole) => [pole.id, pole.cle]));
     const next = {};
@@ -37,6 +38,7 @@ export default function Portal({ session, onLogout }) {
     };
     (adhesions.data || []).forEach((row) => bump(row.pole_id, "membres"));
     (projets.data || []).forEach((row) => bump(row.pole_id, "projets"));
+    (extras.data || []).forEach((row) => bump(row.pole_id, "projets"));
     setCounts(next);
   }, []);
 

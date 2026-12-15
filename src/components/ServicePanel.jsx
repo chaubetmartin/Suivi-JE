@@ -40,9 +40,15 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   }, []);
 
   const loadProjects = useCallback(async (id) => {
-    const { data } = await supabase.from("projets").select("*").eq("pole_id", id)
-      .order("cree_le", { ascending: false });
-    setProjects(data || []);
+    // Projets dont ce pôle est le pôle principal, plus ceux publiés aussi dans ce pôle.
+    const [main, extra] = await Promise.all([
+      supabase.from("projets").select("*").eq("pole_id", id),
+      supabase.from("projet_poles").select("projet_id").eq("pole_id", id),
+    ]);
+    const extraIds = (extra.data || []).map((row) => row.projet_id);
+    const more = extraIds.length ? await supabase.from("projets").select("*").in("id", extraIds) : { data: [] };
+    const byId = new Map([...(main.data || []), ...(more.data || [])].map((p) => [p.id, p]));
+    setProjects([...byId.values()].sort((a, b) => b.cree_le.localeCompare(a.cree_le)));
   }, []);
 
   const loadComments = useCallback(async () => {
