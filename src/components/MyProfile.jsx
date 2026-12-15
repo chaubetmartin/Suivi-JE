@@ -104,7 +104,7 @@ function ProjectEditor({ projet, userId, poles, allowedPoleIds, onSaved, onCance
   );
 }
 
-export default function MyProfile({ session, profileName, allowedPoleIds, onOpenProject }) {
+export default function MyProfile({ session, profileName, avatarUrl, allowedPoleIds, onOpenProject }) {
   const userId = session.user.id;
   const [projets, setProjets] = useState([]);
   const [poles, setPoles] = useState([]);
@@ -165,7 +165,9 @@ export default function MyProfile({ session, profileName, allowedPoleIds, onOpen
   return (
     <section className="my-profile" aria-label="Mon profil">
       <header className="my-profile-head">
-        <span className="avatar big" aria-hidden="true">{initials(profileName)}</span>
+        {avatarUrl
+          ? <img className="avatar big" src={avatarUrl} alt="" referrerPolicy="no-referrer" />
+          : <span className="avatar big" aria-hidden="true">{initials(profileName)}</span>}
         <div>
           <h2>{profileName}</h2>
           <p>
