@@ -452,3 +452,36 @@ input[type="file"]::file-selector-button {
   background: var(--yellow); color: var(--navy); font: inherit; font-weight: 600; cursor: pointer;
 }
 input[type="file"]:hover::file-selector-button { background: var(--yellow-dark); }
+
+/* ===== Esthétique globale : noir · jaune · bleu ===== */
+:root {
+  --black: #0b0d12;
+  --black-soft: #161a22;
+  background: #eef3fa;
+}
+body { background: #eef3fa; }
+
+/* Noir : bandeau du haut, barre des pôles, écran de connexion */
+.site-header { background: var(--black); border-bottom: 4px solid var(--yellow); }
+.brand { letter-spacing: .02em; }
+.logout-button:hover { border-color: var(--yellow); color: var(--yellow); }
+.login-page { background: radial-gradient(circle at 30% 20%, #1b5db3 0, #0b0d12 60%); }
+.login-card { border-top: 5px solid var(--yellow); box-shadow: 0 12px 40px rgb(0 0 0 / 45%); }
+.services-layout .tabs { background: var(--black); }
+.services-layout .tab { color: #c3cde0; }
+.services-layout .tab:hover, .services-layout .tab:focus-visible { background: var(--black-soft); color: var(--yellow); }
+.services-layout .tab[aria-selected="true"] { background: var(--blue); color: #fff; border-left-color: var(--yellow); }
+
+/* Bleu : navigation, liens, titres, boutons secondaires */
+.view-nav { border-bottom: 2px solid var(--black); }
+.view-nav button { color: #2b3548; }
+.view-nav button[aria-current="page"] { color: var(--blue-dark); border-bottom-color: var(--yellow-dark); }
+.carousel-title { color: var(--black); }
+h1, h2, h3 { color: var(--black); }
+.action-btn { background: var(--blue); border-color: var(--blue); }
+.action-btn[aria-selected="true"] { background: var(--black); border-color: var(--black); color: var(--yellow); }
+.content-card { border-top: 3px solid var(--blue); }
+
+/* Jaune : boutons principaux et pastilles (déjà en place), survols */
+.primary-button, .join-button { color: var(--black); }
+.slide-progress, .slide-author { box-shadow: 0 2px 8px rgb(0 0 0 / 45%); }
