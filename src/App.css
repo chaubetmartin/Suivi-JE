@@ -427,3 +427,11 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
 .project-modal .project-card { border: 0; box-shadow: none; border-radius: 0; }
 .project-modal .close-project { top: .75rem; right: .75rem; }
 .projects .add-project { margin-top: 0; }
+
+/* Connexion avec Slack */
+.login-separator { margin: 1rem 0 0; text-align: center; color: #6b7a90; }
+.slack-button {
+  width: 100%; margin-top: .6rem; padding: .65rem .85rem; border: 1px solid #cbd4e1;
+  border-radius: .4rem; background: #fff; color: var(--navy); font-weight: 600;
+}
+.slack-button:hover { background: #f4f6fa; }
