@@ -5,18 +5,10 @@ import ProgressDonut from "./ProgressDonut";
 import { ProjectCard, imageUrl } from "./Projects";
 import { projectProgress } from "../progress";
 
-// Code PostgreSQL renvoyé quand une colonne n'existe pas encore
-// (tant que supabase/migrations/001_fichiers_par_service.sql n'a pas été exécuté).
-const UNDEFINED_COLUMN = "42703";
-
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
 function initials(text) {
   return text.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
-}
-
-function displayName(path) {
-  return path.split("/").pop().replace(/^\d+-/, "");
 }
 
 export default function ServicePanel({ service, session, texts, saveText, canEdit = false, onChanged = () => {} }) {
@@ -28,11 +20,8 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
   const [sousMissions, setSousMissions] = useState([]);
-  const [selectedMember, setSelectedMember] = useState(null);
-  const [files, setFiles] = useState([]);
-  // true tant que la table "fichiers" n'a pas de colonne pole_id :
-  // on garde alors l'ancien comportement (fichiers visibles dans tous les services).
-  const [, setLegacyFiles] = useState(false);
+  // Filtre par membre : 0 = tous les projets, 1..n = un membre précis (curseur).
+  const [memberStep, setMemberStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const user = session.user;
@@ -48,26 +37,6 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     setNames(nameById);
     setPhotos(Object.fromEntries((profils || []).filter((p) => p.avatar_url).map((p) => [p.id, p.avatar_url])));
     setMembers(list);
-    setSelectedMember((current) =>
-      list.some((m) => m.userId === current) ? current : (list[0]?.userId || null));
-  }, []);
-
-  const loadFiles = useCallback(async (id) => {
-    const columns = "id, id_utilisateur, chemin_stockage, modifie_le";
-    // Fichiers de ce service, plus les anciens fichiers déposés avant le rangement par service.
-    const { data, error } = await supabase.from("fichiers")
-      .select(columns + ", pole_id")
-      .or(`pole_id.eq.${id},pole_id.is.null`)
-      .order("modifie_le", { ascending: false });
-    if (error?.code === UNDEFINED_COLUMN) {
-      setLegacyFiles(true);
-      const fallback = await supabase.from("fichiers").select(columns)
-        .order("modifie_le", { ascending: false });
-      setFiles(fallback.data || []);
-      return;
-    }
-    if (error) setNotice("Chargement des fichiers impossible : " + error.message);
-    setFiles(data || []);
   }, []);
 
   const loadProjects = useCallback(async (id) => {
@@ -103,11 +72,10 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
         }
         setPoleId(pole.id);
         loadMembers(pole.id);
-        loadFiles(pole.id);
         loadProjects(pole.id);
       });
     return () => { alive = false; };
-  }, [service.id, loadMembers, loadFiles, loadProjects]);
+  }, [service.id, loadMembers, loadProjects]);
 
   async function toggleMembership() {
     if (!poleId) return;
@@ -122,34 +90,14 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     setBusy(false);
   }
 
-  async function openFile(path) {
-    const { data, error } = await supabase.storage.from("documents").createSignedUrl(path, 300);
-    if (error || !data?.signedUrl) {
-      setNotice("Fichier introuvable ou accès refusé.");
-      return;
-    }
-    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
-  }
-
-  async function deleteFile(file) {
-    if (!window.confirm("Supprimer ce fichier ?")) return;
-    setBusy(true);
-    setNotice("");
-    const { error: storageError } = await supabase.storage.from("documents").remove([file.chemin_stockage]);
-    if (storageError) {
-      setNotice("Suppression impossible : " + storageError.message);
-      setBusy(false);
-      return;
-    }
-    const { error } = await supabase.from("fichiers").delete().eq("id", file.id);
-    if (error) setNotice("Suppression impossible : " + error.message);
-    await loadFiles(poleId);
-    setBusy(false);
-  }
-
-  const memberFiles = files.filter((f) => f.id_utilisateur === selectedMember);
   const openedProject = projects.find((p) => p.id === openProjectId);
-  const selected = members.find((m) => m.userId === selectedMember);
+  // Membres proposés au curseur : ceux du pôle et les auteurs de projets du pôle, par ordre alphabétique.
+  const filterMembers = [...new Set([...members.map((m) => m.userId), ...projects.map((p) => p.auteur_id)])]
+    .map((id) => ({ userId: id, name: names[id] || "Membre" }))
+    .sort((x, y) => x.name.localeCompare(y.name, "fr"));
+  const step = Math.min(memberStep, filterMembers.length);
+  const filterMember = step > 0 ? filterMembers[step - 1] : null;
+  const shownProjects = filterMember ? projects.filter((p) => p.auteur_id === filterMember.userId) : projects;
 
   return (
     <section className="content-card" aria-labelledby={`${service.id}-title`}>
@@ -165,47 +113,24 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
         {joined ? "Me retirer" : "Me rattacher"}
       </button>
 
-      {members.length > 0 && (
-        <>
-          <div className="member-actions" role="tablist" aria-label={`Membres de ${service.label}`}>
-            {members.map((member) => (
-              <button key={member.userId} role="tab"
-                aria-selected={selectedMember === member.userId}
-                className="member-chip"
-                onClick={() => setSelectedMember(member.userId)}>
-                <Avatar size="small" name={member.name} url={photos[member.userId]} />
-                {member.name}
-              </button>
-            ))}
-          </div>
-          {selected && (
-            <div className="member-panel" role="tabpanel">
-              <h3>Fichiers de {selected.name}</h3>
-              {memberFiles.length ? (
-                <ul className="liste-fichiers">
-                  {memberFiles.map((file) => (
-                    <li key={file.id}>
-                      <button className="file-link" onClick={() => openFile(file.chemin_stockage)}>
-                        {displayName(file.chemin_stockage)}
-                      </button>
-                      {file.id_utilisateur === user.id && (
-                        <button className="supprimer-fichier" onClick={() => deleteFile(file)} disabled={busy}>
-                          Supprimer
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : <p className="empty-files">Aucun fichier déposé.</p>}
-            </div>
-          )}
-        </>
-      )}
       <div className="pole-projects">
         <h3>Projets du pôle</h3>
-        {projects.length ? (
+        {filterMembers.length > 0 && (
+          <div className="member-filter">
+            <label htmlFor={`${service.id}-filtre`}>Filtrer par membre</label>
+            <input id={`${service.id}-filtre`} type="range" min="0" max={filterMembers.length} step="1"
+              value={step} onChange={(e) => setMemberStep(Number(e.target.value))}
+              aria-valuetext={filterMember ? filterMember.name : "Tous les membres"} />
+            <output className="member-filter-value">
+              {filterMember
+                ? <><Avatar size="small" name={filterMember.name} url={photos[filterMember.userId]} /> {filterMember.name}</>
+                : "Tous les membres"}
+            </output>
+          </div>
+        )}
+        {shownProjects.length ? (
           <ul className="pole-cards">
-            {projects.map((projet) => {
+            {shownProjects.map((projet) => {
               const cover = imageUrl(projet.image_path);
               const missions = sousMissions.filter((m) => m.projet_id === projet.id);
               const progress = projectProgress(projet, missions);
@@ -234,7 +159,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
               );
             })}
           </ul>
-        ) : <p className="empty-files">Aucun projet publié dans ce pôle.</p>}
+        ) : <p className="empty-files">{filterMember ? "Aucun projet de ce membre dans ce pôle." : "Aucun projet publié dans ce pôle."}</p>}
         {openedProject && (
           <div className="project-popup">
             <button type="button" className="close-project" aria-label="Fermer la carte du projet"
