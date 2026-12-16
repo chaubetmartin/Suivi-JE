@@ -6,6 +6,8 @@ import ProgressDonut from "./ProgressDonut";
 import ProgressEditor from "./ProgressEditor";
 import { imageUrl } from "./Projects";
 import { projectProgress } from "../progress";
+import { computeRewards, NO_REWARDS } from "../trophies";
+import { RewardsPanel } from "./Rewards";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
@@ -112,6 +114,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
   const [editingId, setEditingId] = useState(null);
   const [progressId, setProgressId] = useState(null);
   const [sousMissions, setSousMissions] = useState([]);
+  const [rewardData, setRewardData] = useState({ collabRows: [], extraRows: [], adhesionRows: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -128,6 +131,12 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
       const missions = await supabase.from("projet_sous_missions").select("*")
         .in("projet_id", mine.map((projet) => projet.id)).order("position");
       setSousMissions(missions.data || []);
+      const [collabs, extras, adhesions] = await Promise.all([
+        supabase.from("projet_collaborateurs").select("projet_id, user_id"),
+        supabase.from("projet_poles").select("projet_id, pole_id"),
+        supabase.from("adhesions").select("pole_id, user_id"),
+      ]);
+      setRewardData({ collabRows: collabs.data || [], extraRows: extras.data || [], adhesionRows: adhesions.data || [] });
       const { data } = await supabase.from("projet_commentaires").select("projet_id")
         .in("projet_id", mine.map((projet) => projet.id));
       const counts = {};
@@ -158,6 +167,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
     const cle = poles.find((p) => p.id === poleId)?.cle;
     return SERVICES.find((s) => s.id === cle)?.label;
   };
+  const rewards = computeRewards({ projets, sousMissions, ...rewardData })[userId] || NO_REWARDS;
   const publishPoleIds = Object.fromEntries(
     poles.filter((p) => allowedPoleIds.includes(p.id)).map((p) => [p.cle, p.id])
   );
@@ -175,6 +185,8 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
           </p>
         </div>
       </header>
+
+      <RewardsPanel rewards={rewards} />
 
       {error && <p className="message erreur" role="status">{error}</p>}
       {loading && <p className="loading">Chargement de vos projets…</p>}
@@ -200,7 +212,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
                 ) : (
                   <>
                     {poleLabel(projet.pole_id) && <span className="pole-badge">{poleLabel(projet.pole_id)}</span>}
-                    <h3>{projet.nom_affaire}</h3>
+                    <h3>{projet.nom_affaire}{rewards.doneIds.includes(projet.id) && <span title="Médaille gagnée"> 🏅</span>}</h3>
                     <p className="my-project-meta">
                       Publié le {dateFormat.format(new Date(projet.cree_le))} · {commentCounts[projet.id] || 0} commentaire
                       {(commentCounts[projet.id] || 0) > 1 ? "s" : ""}

@@ -552,3 +552,16 @@ input[type="file"] { color: var(--text-soft); }
 .pole-choices legend { padding: 0 .4rem; font-weight: 600; }
 .project-form .pole-choice { display: flex; align-items: center; gap: .6rem; margin: .35rem 0; font-weight: 500; cursor: pointer; }
 .project-form .pole-choice input[type="checkbox"] { width: 1.1rem; height: 1.1rem; padding: 0; accent-color: var(--yellow); }
+
+/* Trophées et médailles */
+.reward-chips { display: inline-flex; gap: .35rem; margin-left: .4rem; }
+.reward-chip { background: rgba(255, 213, 0, .18); border-radius: 999px; padding: 0 .45rem; font-size: .8rem; }
+.rewards-panel { background: var(--navy); color: #fff; border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem; }
+.rewards-panel h3 { margin: 0 0 .75rem; color: var(--yellow); }
+.rewards-panel ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .6rem; }
+.rewards-panel li { display: flex; flex-direction: column; align-items: center; text-align: center; padding: .6rem .4rem; border-radius: 10px; background: rgba(255, 255, 255, .06); opacity: .55; }
+.rewards-panel li.earned { opacity: 1; background: rgba(255, 213, 0, .15); }
+.rewards-panel .reward-icon { font-size: 1.8rem; }
+.rewards-panel li strong { font-size: 1.4rem; color: var(--yellow); }
+.rewards-panel small { font-size: .7rem; opacity: .8; }
+.rewards-next { margin: .75rem 0 0; font-size: .85rem; opacity: .85; }
