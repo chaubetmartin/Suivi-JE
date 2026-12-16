@@ -22,6 +22,9 @@ npx supabase functions deploy slack-rappel
 npx supabase functions deploy slack-interactions
 ```
 
+#### Variante sans ligne de commande (déploiement par GitHub)
+Créer dans GitHub les secrets `SUPABASE_ACCESS_TOKEN` (Supabase > Account > Access Tokens) et `SUPABASE_PROJECT_REF`, puis lancer « Déployer les fonctions Supabase » depuis l'onglet Actions. Les secrets Slack se saisissent dans Supabase > Edge Functions > Secrets.
+
 ### 3. Envoi planifié (GitHub)
 Dépôt > Settings > Secrets and variables > Actions, créer :
 - `SUPABASE_FUNCTIONS_URL` = `https://<REF>.supabase.co/functions/v1`
