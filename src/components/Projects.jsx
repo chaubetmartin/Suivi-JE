@@ -20,7 +20,7 @@ export function imageUrl(path) {
   return path ? supabase.storage.from("projets").getPublicUrl(path).data.publicUrl : null;
 }
 
-function Comments({ projet, comments, names, photos, userId, onChange }) {
+export function Comments({ projet, comments, names, photos, userId, onChange }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
