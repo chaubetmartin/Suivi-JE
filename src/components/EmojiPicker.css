@@ -1,0 +1,15 @@
+.emoji-picker { position: relative; display: flex; }
+.comment-form .emoji-picker .emoji-toggle {
+  padding: 0 .6rem; border: 1px solid #cbd4e1; border-radius: .4rem; background: #fff; color: inherit; font-size: 1.2rem; line-height: 1;
+}
+.comment-form .emoji-picker .emoji-toggle:hover { background: #f3f5f9; }
+.emoji-panel {
+  position: absolute; right: 0; bottom: calc(100% + .4rem); z-index: 20; display: grid; grid-template-columns: repeat(8, 2rem); gap: .15rem;
+  max-height: 11rem; overflow-y: auto; padding: .4rem; border: 1px solid #cbd4e1; border-radius: .5rem; background: #fff;
+  box-shadow: 0 6px 18px rgb(23 32 51 / 18%);
+}
+.comment-form .emoji-panel .emoji-item {
+  width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: .3rem; background: none; color: inherit; font-size: 1.2rem; line-height: 1;
+}
+.comment-form .emoji-panel .emoji-item:hover { background: #fff3c4; }
+@media (max-width: 480px) { .emoji-panel { grid-template-columns: repeat(7, 2rem); } }
