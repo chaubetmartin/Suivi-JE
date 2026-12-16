@@ -26,6 +26,8 @@ Tables utilisées : `profils`, `poles`, `adhesions`, `fichiers`, `textes`, et le
 
 Dans Authentication > URL Configuration, l'adresse du site doit figurer dans « Redirect URLs » pour que les liens d'invitation et de mot de passe oublié reviennent bien sur le portail.
 
+Rappel d'avancement par Slack : voir `docs/slack-avancement.md`.
+
 ## À faire
 
 1. ~~Réparer la fonction de mot de passe oublié~~
