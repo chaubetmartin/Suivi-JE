@@ -1,6 +1,6 @@
 import { groupCollaborators } from "../projectPoles";
 import Avatar from "./Avatar";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../supabase";
 import AddProjectButton from "./AddProjectButton";
 import Coverflow from "./Coverflow";
@@ -10,6 +10,7 @@ import { computeRewards } from "../trophies";
 import { RewardChips } from "./Rewards";
 import { SERVICES } from "../services";
 import SimilarProjects from "./SimilarProjects";
+import EmojiPicker from "./EmojiPicker";
 
 const MAX_PER_CAROUSEL = 10;
 
@@ -25,6 +26,7 @@ export function imageUrl(path) {
 
 export function Comments({ projet, comments, names, photos, userId, onChange }) {
   const [text, setText] = useState("");
+  const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -76,8 +78,9 @@ export function Comments({ projet, comments, names, photos, userId, onChange }) 
         </ul>
       )}
       <form className="comment-form" onSubmit={send}>
-        <input aria-label={`Commenter ${projet.nom_affaire}`} placeholder="Écrire un commentaire…"
+        <input ref={inputRef} aria-label={`Commenter ${projet.nom_affaire}`} placeholder="Écrire un commentaire…"
           maxLength="1000" value={text} onChange={(e) => setText(e.target.value)} />
+        <EmojiPicker inputRef={inputRef} value={text} onChange={setText} maxLength={1000} />
         <button type="submit" disabled={busy || !text.trim()}>Envoyer</button>
       </form>
       {error && <p className="message erreur" role="status">{error}</p>}
