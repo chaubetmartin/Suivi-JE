@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import { SERVICES } from "../services";
+import SimilarProjects from "./SimilarProjects";
 
 export default function NewProjectForm({ userId, poleIds, onPublished }) {
   const [nomAffaire, setNomAffaire] = useState("");
@@ -140,6 +141,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
       <textarea id="description-projet" rows="3" maxLength="2000" value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Présentez le projet, où vous en êtes, ce dont vous avez besoin…" />
+      <SimilarProjects userId={userId} nom={nomAffaire} description={description} />
       <label htmlFor="image-projet">Image (facultative)</label>
       <input id="image-projet" type="file" accept="image/*"
         onChange={(e) => setImage(e.target.files?.[0] || null)} />

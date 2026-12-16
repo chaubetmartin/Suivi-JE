@@ -9,6 +9,7 @@ import { projectProgress } from "../progress";
 import { computeRewards } from "../trophies";
 import { RewardChips } from "./Rewards";
 import { SERVICES } from "../services";
+import SimilarProjects from "./SimilarProjects";
 
 const MAX_PER_CAROUSEL = 10;
 
@@ -142,6 +143,7 @@ export function ProjectCard({ projet, rewards, poleLabel, comments, sousMissions
           </div>
         )}
         {projet.description && <p className="project-description">{projet.description}</p>}
+        <SimilarProjects projet={projet} userId={userId} />
         <Comments projet={projet} comments={comments} names={names} photos={photos} userId={userId} onChange={onChange} />
       </div>
     </article>
