@@ -88,10 +88,8 @@ export default function ProgressEditor({ projet, sousMissions, onSaved, onCancel
               <input value={row.titre} maxLength="120" placeholder="Nom de la sous-mission"
                 aria-label={`Sous-mission ${index + 1}`}
                 onChange={(e) => change(index, { titre: e.target.value })} />
-              <button type="button" className="link-danger"
-                onClick={() => setRows((current) => current.filter((_, i) => i !== index))}>
-                Retirer
-              </button>
+              <button type="button" className="x-btn" aria-label="Retirer la sous-mission" title="Retirer"
+                onClick={() => setRows((current) => current.filter((_, i) => i !== index))}>×</button>
             </div>
             <label className="slider-row">
               <input type="range" min="0" max="100" step="1" value={row.avancement}

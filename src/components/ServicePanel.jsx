@@ -250,9 +250,8 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
                 </button>
                 <span className="file-owner"> · {names[file.id_utilisateur] || "Membre"}</span>
                 {file.id_utilisateur === user.id && (
-                  <button className="supprimer-fichier" onClick={() => deleteFile(file)} disabled={busy}>
-                    Supprimer
-                  </button>
+                  <button type="button" className="x-btn" aria-label="Supprimer le fichier" title="Supprimer"
+                    onClick={() => deleteFile(file)} disabled={busy}>×</button>
                 )}
               </li>
             ))}

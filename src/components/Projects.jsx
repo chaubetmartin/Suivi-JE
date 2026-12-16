@@ -63,7 +63,7 @@ function Comments({ projet, comments, names, photos, userId, onChange }) {
                   <strong>{names[c.auteur_id] || "Membre"}</strong>
                   <span>{dateFormat.format(new Date(c.cree_le))}</span>
                   {c.auteur_id === userId && (
-                    <button type="button" className="link-danger" onClick={() => remove(c.id)}>Supprimer</button>
+                    <button type="button" className="x-btn" aria-label="Supprimer le commentaire" title="Supprimer" onClick={() => remove(c.id)}>×</button>
                   )}
                 </p>
                 <p className="comment-text">{c.contenu}</p>
@@ -115,7 +115,7 @@ export function ProjectCard({ projet, rewards, poleLabel, comments, sousMissions
             <span>{dateFormat.format(new Date(projet.cree_le))}</span>
           </div>
           {projet.auteur_id === userId && (
-            <button type="button" className="link-danger" onClick={remove}>Supprimer</button>
+            <button type="button" className="x-btn" aria-label="Supprimer le projet" title="Supprimer" onClick={remove}>×</button>
           )}
         </header>
         {poleLabel && <span className="pole-badge">{poleLabel}</span>}

@@ -240,7 +240,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
                       <button type="button" className="text-button" onClick={() => onOpenProject(projet.id)}>
                         Voir les commentaires
                       </button>
-                      <button type="button" className="link-danger" onClick={() => remove(projet)}>Supprimer</button>
+                      <button type="button" className="x-btn" aria-label="Supprimer le projet" title="Supprimer" onClick={() => remove(projet)}>×</button>
                     </div>
                   </>
                 )}
