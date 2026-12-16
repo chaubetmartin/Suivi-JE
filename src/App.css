@@ -565,3 +565,9 @@ input[type="file"] { color: var(--text-soft); }
 .rewards-panel li strong { font-size: 1.4rem; color: var(--yellow); }
 .rewards-panel small { font-size: .7rem; opacity: .8; }
 .rewards-next { margin: .75rem 0 0; font-size: .85rem; opacity: .85; }
+
+/* Petite croix de suppression */
+.x-btn { margin-left: auto; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 50%; background: none; color: #ff8a7a; font-size: 1.3rem; line-height: 1; cursor: pointer; flex: none; }
+.x-btn:hover:not(:disabled) { background: rgba(255, 138, 122, .15); }
+.x-btn:disabled { opacity: .5; cursor: default; }
+.mission-head .x-btn { margin-left: 0; }
