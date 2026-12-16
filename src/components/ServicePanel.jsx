@@ -29,7 +29,6 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [files, setFiles] = useState([]);
   const [, setLegacyFiles] = useState(false);
   const [collaborators, setCollaborators] = useState({});
-  const [links, setLinks] = useState([]);
   const [rewardData, setRewardData] = useState({ projets: [], collabRows: [], extraRows: [], adhesionRows: [] });
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
@@ -73,14 +72,12 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
 
   const loadProjects = useCallback(async (id) => {
     // Projets de ce pôle : pôle principal, pôles ajoutés, ou pôle d'un membre avec qui l'auteur a travaillé.
-    const [all, extra, collabs, adhesions, linkRows] = await Promise.all([
+    const [all, extra, collabs, adhesions] = await Promise.all([
       supabase.from("projets").select("*"),
       supabase.from("projet_poles").select("projet_id, pole_id"),
       supabase.from("projet_collaborateurs").select("projet_id, user_id"),
       supabase.from("adhesions").select("pole_id, user_id"),
-      supabase.from("projet_liens").select("projet_a, projet_b"),
     ]);
-    setLinks(linkRows.data || []);
     setCollaborators(groupCollaborators(collabs.data || []));
     setRewardData({ projets: all.data || [], collabRows: collabs.data || [], extraRows: extra.data || [], adhesionRows: adhesions.data || [] });
     const list = (all.data || []).filter((projet) =>
@@ -235,9 +232,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
           <div className="project-popup">
             <button type="button" className="close-project" aria-label="Fermer la carte du projet"
               onClick={() => setOpenProjectId(null)}>×</button>
-            <ProjectCard projet={openedProject} rewards={computeRewards({ ...rewardData, sousMissions })[openedProject.auteur_id]} poleLabel={service.label} names={names} photos={photos} collaborators={collaborators[openedProject.id]} userId={user.id} links={links}
-              projectNames={Object.fromEntries((rewardData.projets || []).map((x) => [x.id, x.nom_affaire]))}
-              authors={Object.fromEntries((rewardData.projets || []).map((x) => [x.id, x.auteur_id]))}
+            <ProjectCard projet={openedProject} rewards={computeRewards({ ...rewardData, sousMissions })[openedProject.auteur_id]} poleLabel={service.label} names={names} photos={photos} collaborators={collaborators[openedProject.id]} userId={user.id}
               comments={comments.filter((c) => c.projet_id === openedProject.id)}
               sousMissions={sousMissions.filter((m) => m.projet_id === openedProject.id)}
               onChange={reloadProjects} />

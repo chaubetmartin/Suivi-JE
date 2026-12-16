@@ -3,14 +3,11 @@
 -- À exécuter une fois dans Supabase : SQL Editor > New query > coller > Run.
 -- Prérequis : script 002. On peut le relancer sans risque.
 
--- 1) Texte indexé : titre (poids fort) + description. Se met à jour tout seul.
-alter table public.projets
-  add column if not exists recherche tsvector generated always as (
-    setweight(to_tsvector('french'::regconfig, coalesce(nom_affaire, '')), 'A') ||
-    setweight(to_tsvector('french'::regconfig, coalesce(description, '')), 'B')
-  ) stored;
-
-create index if not exists projets_recherche_idx on public.projets using gin (recherche);
+-- 1) Index sur le texte (titre + description). Aucune colonne ajoutée à la table projets.
+create index if not exists projets_recherche_idx on public.projets using gin (
+  (setweight(to_tsvector('french'::regconfig, coalesce(nom_affaire, '')), 'A') ||
+   setweight(to_tsvector('french'::regconfig, coalesce(description, '')), 'B'))
+);
 
 -- 2) Projets les plus proches d'un texte (titre + description d'un projet, même pas encore publié).
 -- « security invoker » : les règles de lecture de la table projets s'appliquent,
@@ -30,11 +27,14 @@ as $$
     -- tous les mots significatifs du texte, reliés par « ou »
     select nullif(replace(plainto_tsquery('french'::regconfig, coalesce(p_texte, ''))::text, ' & ', ' | '), '')::text as t
   )
-  select p.id, p.nom_affaire, ts_rank(p.recherche, to_tsquery('french'::regconfig, r.t)) as score
-  from public.projets p, requete r
+  select p.id, p.nom_affaire, ts_rank(doc.v, to_tsquery('french'::regconfig, r.t)) as score
+  from public.projets p
+  cross join requete r
+  cross join lateral (select setweight(to_tsvector('french'::regconfig, coalesce(p.nom_affaire, '')), 'A') ||
+                             setweight(to_tsvector('french'::regconfig, coalesce(p.description, '')), 'B') as v) doc
   where r.t is not null
     and (p_exclure is null or p.id <> p_exclure)
-    and p.recherche @@ to_tsquery('french'::regconfig, r.t)
+    and doc.v @@ to_tsquery('french'::regconfig, r.t)
   order by score desc, p.cree_le desc
   limit greatest(1, least(coalesce(p_limite, 5), 20));
 $$;
