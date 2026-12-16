@@ -527,7 +527,7 @@ input[type="file"] { color: var(--text-soft); }
 .member-chip { background: var(--night); color: var(--text); border-color: rgb(255 201 40 / 60%); }
 .member-chip[aria-selected="true"] { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
 .supprimer-fichier { background: transparent; }
-.link-danger, .x-btn, .erreur { color: #ff8a7a; }
+.link-danger, .erreur { color: #ff8a7a; }
 .ok { color: #6fdc9b; }
 .error-details { background: #2a1210; color: #ffb4a8; }
 
@@ -567,7 +567,7 @@ input[type="file"] { color: var(--text-soft); }
 .rewards-next { margin: .75rem 0 0; font-size: .85rem; opacity: .85; }
 
 /* Petite croix de suppression */
-.x-btn { margin-left: auto; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 50%; background: none; color: #c0392b; font-size: 1.3rem; line-height: 1; cursor: pointer; flex: none; }
-.x-btn:hover:not(:disabled) { background: rgba(192, 57, 43, .15); }
+.x-btn { margin-left: auto; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 50%; background: none; color: #ff8a7a; font-size: 1.3rem; line-height: 1; cursor: pointer; flex: none; }
+.x-btn:hover:not(:disabled) { background: rgba(255, 138, 122, .15); }
 .x-btn:disabled { opacity: .5; cursor: default; }
 .mission-head .x-btn { margin-left: 0; }
