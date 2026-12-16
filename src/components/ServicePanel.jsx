@@ -6,6 +6,13 @@ import { ProjectCard, imageUrl } from "./Projects";
 import { projectProgress } from "../progress";
 import { polesOfProject, groupCollaborators } from "../projectPoles";
 
+// Code PostgreSQL renvoyé quand une colonne n'existe pas encore (script 001 pas encore exécuté).
+const UNDEFINED_COLUMN = "42703";
+
+function displayName(path) {
+  return path.split("/").pop().replace(/^\d+-/, "");
+}
+
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
 function initials(text) {
@@ -18,6 +25,8 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [projects, setProjects] = useState([]);
   const [names, setNames] = useState({});
   const [photos, setPhotos] = useState({});
+  const [files, setFiles] = useState([]);
+  const [, setLegacyFiles] = useState(false);
   const [collaborators, setCollaborators] = useState({});
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
@@ -39,6 +48,24 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     setNames(nameById);
     setPhotos(Object.fromEntries((profils || []).filter((p) => p.avatar_url).map((p) => [p.id, p.avatar_url])));
     setMembers(list);
+  }, []);
+
+  const loadFiles = useCallback(async (id) => {
+    const columns = "id, id_utilisateur, chemin_stockage, modifie_le";
+    // Fichiers de ce service, plus les anciens fichiers déposés avant le rangement par service.
+    const { data, error } = await supabase.from("fichiers")
+      .select(columns + ", pole_id")
+      .or(`pole_id.eq.${id},pole_id.is.null`)
+      .order("modifie_le", { ascending: false });
+    if (error?.code === UNDEFINED_COLUMN) {
+      setLegacyFiles(true);
+      const fallback = await supabase.from("fichiers").select(columns)
+        .order("modifie_le", { ascending: false });
+      setFiles(fallback.data || []);
+      return;
+    }
+    if (error) setNotice("Chargement des fichiers impossible : " + error.message);
+    setFiles(data || []);
   }, []);
 
   const loadProjects = useCallback(async (id) => {
@@ -82,10 +109,11 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
         }
         setPoleId(pole.id);
         loadMembers(pole.id);
+        loadFiles(pole.id);
         loadProjects(pole.id);
       });
     return () => { alive = false; };
-  }, [service.id, loadMembers, loadProjects]);
+  }, [service.id, loadMembers, loadFiles, loadProjects]);
 
   async function toggleMembership() {
     if (!poleId) return;
@@ -101,10 +129,37 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   }
 
   const openedProject = projects.find((p) => p.id === openProjectId);
+  async function openFile(path) {
+    const { data, error } = await supabase.storage.from("documents").createSignedUrl(path, 300);
+    if (error || !data?.signedUrl) {
+      setNotice("Fichier introuvable ou accès refusé.");
+      return;
+    }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  }
+
+  async function deleteFile(file) {
+    if (!window.confirm("Supprimer ce fichier ?")) return;
+    setBusy(true);
+    setNotice("");
+    const { error: storageError } = await supabase.storage.from("documents").remove([file.chemin_stockage]);
+    if (storageError) {
+      setNotice("Suppression impossible : " + storageError.message);
+      setBusy(false);
+      return;
+    }
+    const { error } = await supabase.from("fichiers").delete().eq("id", file.id);
+    if (error) setNotice("Suppression impossible : " + error.message);
+    await loadFiles(poleId);
+    setBusy(false);
+  }
+
   // Membres proposés au curseur : ceux du pôle et les auteurs de projets du pôle, par ordre alphabétique.
   const filterMembers = [...new Set([...members.map((m) => m.userId), ...projects.map((p) => p.auteur_id)])]
     .map((id) => ({ userId: id, name: names[id] || "Membre" }))
     .sort((x, y) => x.name.localeCompare(y.name, "fr"));
+  // Fichiers déposés : ceux des membres choisis, ou de tout le monde par défaut.
+  const shownFiles = pickedIds.length ? files.filter((f) => pickedIds.includes(f.id_utilisateur)) : files;
   const shownProjects = pickedIds.length ? projects.filter((p) => pickedIds.includes(p.auteur_id)) : projects;
   const togglePicked = (id) =>
     setPickedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
@@ -180,6 +235,26 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
               onChange={reloadProjects} />
           </div>
         )}
+      </div>
+      <div className="member-panel">
+        <h3>Fichiers déposés</h3>
+        {shownFiles.length ? (
+          <ul className="liste-fichiers">
+            {shownFiles.map((file) => (
+              <li key={file.id}>
+                <button className="file-link" onClick={() => openFile(file.chemin_stockage)}>
+                  {displayName(file.chemin_stockage)}
+                </button>
+                <span className="file-owner"> · {names[file.id_utilisateur] || "Membre"}</span>
+                {file.id_utilisateur === user.id && (
+                  <button className="supprimer-fichier" onClick={() => deleteFile(file)} disabled={busy}>
+                    Supprimer
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="empty-files">Aucun fichier déposé.</p>}
       </div>
       {notice && <p className="message erreur" role="status">{notice}</p>}
     </section>
