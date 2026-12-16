@@ -1,0 +1,7 @@
+# Les deux fonctions Slack se protègent elles-mêmes (signature Slack / secret du rappel),
+# elles n'utilisent donc pas la vérification JWT de Supabase.
+[functions.slack-rappel]
+verify_jwt = false
+
+[functions.slack-interactions]
+verify_jwt = false

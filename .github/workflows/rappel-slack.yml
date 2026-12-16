@@ -1,0 +1,26 @@
+# Envoie le rappel d'avancement par Slack aux membres qui ont des projets non terminés.
+# Chaque lundi à 8 h UTC (9 h ou 10 h en France). Aussi lançable à la main depuis l'onglet Actions.
+name: Rappel Slack
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Tester avec un seul membre (son adresse email) — vide = tout le monde"
+        required: false
+
+jobs:
+  rappel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appeler la fonction Supabase
+        env:
+          URL: ${{ secrets.SUPABASE_FUNCTIONS_URL }}
+          SECRET: ${{ secrets.RAPPEL_SECRET }}
+          EMAIL: ${{ inputs.email }}
+        run: |
+          body=$(jq -n --arg email "$EMAIL" 'if $email == "" then {} else {email: $email} end')
+          curl --fail-with-body -sS -X POST "$URL/slack-rappel" \
+            -H "x-rappel-secret: $SECRET" -H "Content-Type: application/json" -d "$body"
