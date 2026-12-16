@@ -98,12 +98,6 @@ export default function Portal({ session, onLogout }) {
     setSavingKey("");
   }
 
-  // Ouvre un projet dans l'onglet « Projets des membres » (carrousel + commentaires)
-  function openProject(id) {
-    setFocusProjectId(id);
-    setView("projets");
-  }
-
   if (loading) return <p className="loading">Chargement du portail…</p>;
   if (!profileName) return <ProfileNameForm userId={userId} onSaved={setProfileName} />;
 
@@ -141,7 +135,7 @@ export default function Portal({ session, onLogout }) {
           <Projects key={focusProjectId || "all"} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
         ) : view === "profil" ? (
           <MyProfile session={session} profileName={profileName} avatarUrl={avatarUrl} allowedPoleIds={allowedPoleIds}
-            onOpenProject={openProject} />
+            />
         ) : (
           <div className="services-layout">
             <div className="tabs" role="tablist" aria-label="Tous les projets" aria-orientation="vertical">

@@ -4,7 +4,7 @@ import { SERVICES } from "../services";
 import AddProjectButton from "./AddProjectButton";
 import ProgressDonut from "./ProgressDonut";
 import ProgressEditor from "./ProgressEditor";
-import { imageUrl } from "./Projects";
+import { Comments, imageUrl } from "./Projects";
 import { projectProgress } from "../progress";
 import { computeRewards, NO_REWARDS } from "../trophies";
 import { RewardsPanel } from "./Rewards";
@@ -106,11 +106,14 @@ function ProjectEditor({ projet, userId, poles, allowedPoleIds, onSaved, onCance
   );
 }
 
-export default function MyProfile({ session, profileName, avatarUrl, allowedPoleIds, onOpenProject }) {
+export default function MyProfile({ session, profileName, avatarUrl, allowedPoleIds }) {
   const userId = session.user.id;
   const [projets, setProjets] = useState([]);
   const [poles, setPoles] = useState([]);
-  const [commentCounts, setCommentCounts] = useState({});
+  const [comments, setComments] = useState([]);
+  const [names, setNames] = useState({});
+  const [photos, setPhotos] = useState({});
+  const [commentsId, setCommentsId] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [progressId, setProgressId] = useState(null);
   const [sousMissions, setSousMissions] = useState([]);
@@ -137,11 +140,14 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
         supabase.from("adhesions").select("pole_id, user_id"),
       ]);
       setRewardData({ collabRows: collabs.data || [], extraRows: extras.data || [], adhesionRows: adhesions.data || [] });
-      const { data } = await supabase.from("projet_commentaires").select("projet_id")
-        .in("projet_id", mine.map((projet) => projet.id));
-      const counts = {};
-      (data || []).forEach((row) => { counts[row.projet_id] = (counts[row.projet_id] || 0) + 1; });
-      setCommentCounts(counts);
+      const [{ data }, people] = await Promise.all([
+        supabase.from("projet_commentaires").select("*")
+          .in("projet_id", mine.map((projet) => projet.id)).order("cree_le"),
+        supabase.from("profils").select("id, nom_prenom, avatar_url"),
+      ]);
+      setComments(data || []);
+      setNames(Object.fromEntries((people.data || []).map((x) => [x.id, x.nom_prenom || "Membre"])));
+      setPhotos(Object.fromEntries((people.data || []).filter((x) => x.avatar_url).map((x) => [x.id, x.avatar_url])));
     }
     setLoading(false);
   }, [userId]);
@@ -167,6 +173,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
     const cle = poles.find((p) => p.id === poleId)?.cle;
     return SERVICES.find((s) => s.id === cle)?.label;
   };
+  const countOf = (id) => comments.filter((c) => c.projet_id === id).length;
   const rewards = computeRewards({ projets, sousMissions, ...rewardData })[userId] || NO_REWARDS;
   const publishPoleIds = Object.fromEntries(
     poles.filter((p) => allowedPoleIds.includes(p.id)).map((p) => [p.cle, p.id])
@@ -200,7 +207,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
           const missions = sousMissions.filter((m) => m.projet_id === projet.id);
           const progress = projectProgress(projet, missions);
           return (
-            <li key={projet.id} className="my-project">
+            <li key={projet.id} className={"my-project" + (commentsId === projet.id ? " with-bubble" : "")}>
               {cover
                 ? <img src={cover} alt="" loading="lazy" />
                 : <span className="my-project-placeholder" aria-hidden="true">{initials(projet.nom_affaire)}</span>}
@@ -214,8 +221,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
                     {poleLabel(projet.pole_id) && <span className="pole-badge">{poleLabel(projet.pole_id)}</span>}
                     <h3>{projet.nom_affaire}{rewards.doneIds.includes(projet.id) && <span title="Médaille gagnée"> 🏅</span>}</h3>
                     <p className="my-project-meta">
-                      Publié le {dateFormat.format(new Date(projet.cree_le))} · {commentCounts[projet.id] || 0} commentaire
-                      {(commentCounts[projet.id] || 0) > 1 ? "s" : ""}
+                      Publié le {dateFormat.format(new Date(projet.cree_le))} · {countOf(projet.id)} commentaire{countOf(projet.id) > 1 ? "s" : ""}
                     </p>
                     {projet.description && <p className="project-description">{projet.description}</p>}
                     {progressId === projet.id ? (
@@ -237,14 +243,23 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
                       <button type="button" className="action-btn secondary" onClick={() => setProgressId(projet.id)}>
                         Avancement
                       </button>
-                      <button type="button" className="text-button" onClick={() => onOpenProject(projet.id)}>
-                        Voir les commentaires
+                      <button type="button" className="text-button" aria-expanded={commentsId === projet.id}
+                        onClick={() => setCommentsId(commentsId === projet.id ? null : projet.id)}>
+                        {commentsId === projet.id ? "Masquer les commentaires" : "Voir les commentaires"}
                       </button>
                       <button type="button" className="x-btn" aria-label="Supprimer le projet" title="Supprimer" onClick={() => remove(projet)}>×</button>
                     </div>
                   </>
                 )}
               </div>
+              {commentsId === projet.id && (
+                <aside className="comment-bubble" aria-label={`Commentaires de ${projet.nom_affaire}`}>
+                  <button type="button" className="x-btn" aria-label="Fermer les commentaires" title="Fermer"
+                    onClick={() => setCommentsId(null)}>×</button>
+                  <Comments projet={projet} comments={comments.filter((c) => c.projet_id === projet.id)}
+                    names={names} photos={photos} userId={userId} onChange={load} />
+                </aside>
+              )}
             </li>
           );
         })}
