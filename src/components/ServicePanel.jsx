@@ -5,6 +5,7 @@ import ProgressDonut from "./ProgressDonut";
 import { ProjectCard, imageUrl } from "./Projects";
 import { projectProgress } from "../progress";
 import { polesOfProject, groupCollaborators } from "../projectPoles";
+import { computeRewards } from "../trophies";
 
 // Code PostgreSQL renvoyé quand une colonne n'existe pas encore (script 001 pas encore exécuté).
 const UNDEFINED_COLUMN = "42703";
@@ -28,6 +29,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [files, setFiles] = useState([]);
   const [, setLegacyFiles] = useState(false);
   const [collaborators, setCollaborators] = useState({});
+  const [rewardData, setRewardData] = useState({ projets: [], collabRows: [], extraRows: [], adhesionRows: [] });
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
   const [sousMissions, setSousMissions] = useState([]);
@@ -77,6 +79,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
       supabase.from("adhesions").select("pole_id, user_id"),
     ]);
     setCollaborators(groupCollaborators(collabs.data || []));
+    setRewardData({ projets: all.data || [], collabRows: collabs.data || [], extraRows: extra.data || [], adhesionRows: adhesions.data || [] });
     const list = (all.data || []).filter((projet) =>
       polesOfProject(projet, extra.data || [], collabs.data || [], adhesions.data || []).has(id));
     setProjects(list.sort((x, y) => y.cree_le.localeCompare(x.cree_le)));
@@ -229,7 +232,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
           <div className="project-popup">
             <button type="button" className="close-project" aria-label="Fermer la carte du projet"
               onClick={() => setOpenProjectId(null)}>×</button>
-            <ProjectCard projet={openedProject} poleLabel={service.label} names={names} photos={photos} collaborators={collaborators[openedProject.id]} userId={user.id}
+            <ProjectCard projet={openedProject} rewards={computeRewards({ ...rewardData, sousMissions })[openedProject.auteur_id]} poleLabel={service.label} names={names} photos={photos} collaborators={collaborators[openedProject.id]} userId={user.id}
               comments={comments.filter((c) => c.projet_id === openedProject.id)}
               sousMissions={sousMissions.filter((m) => m.projet_id === openedProject.id)}
               onChange={reloadProjects} />

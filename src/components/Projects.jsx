@@ -6,6 +6,8 @@ import AddProjectButton from "./AddProjectButton";
 import Coverflow from "./Coverflow";
 import ProgressDonut from "./ProgressDonut";
 import { projectProgress } from "../progress";
+import { computeRewards } from "../trophies";
+import { RewardChips } from "./Rewards";
 import { SERVICES } from "../services";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
@@ -80,7 +82,7 @@ function Comments({ projet, comments, names, photos, userId, onChange }) {
   );
 }
 
-export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], names, photos = {}, collaborators = [], userId, onChange }) {
+export function ProjectCard({ projet, rewards, poleLabel, comments, sousMissions = [], names, photos = {}, collaborators = [], userId, onChange }) {
   const author = names[projet.auteur_id] || "Membre";
   const cover = imageUrl(projet.image_path);
   const progress = projectProgress(projet, sousMissions);
@@ -106,6 +108,7 @@ export function ProjectCard({ projet, poleLabel, comments, sousMissions = [], na
           <Avatar name={author} url={photos[projet.auteur_id]} />
           <div>
             <strong>{author}</strong>
+            <RewardChips rewards={rewards} />
             {collaborators.length > 0 && (
               <span>avec {collaborators.map((id) => names[id] || "Membre").join(", ")}</span>
             )}
@@ -170,18 +173,22 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
   const [photos, setPhotos] = useState({});
   const [collaborators, setCollaborators] = useState({});
   const [poles, setPoles] = useState([]);
+  const [rewardData, setRewardData] = useState({ collabRows: [], extraRows: [], adhesionRows: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const [p, c, n, poleRows, missions, collabs] = await Promise.all([
+    const [p, c, n, poleRows, missions, collabs, extras, adhesions] = await Promise.all([
       supabase.from("projets").select("*").order("cree_le", { ascending: false }),
       supabase.from("projet_commentaires").select("*").order("cree_le"),
       supabase.from("profils").select("id, nom_prenom, avatar_url"),
       supabase.from("poles").select("id, cle"),
       supabase.from("projet_sous_missions").select("*").order("position"),
       supabase.from("projet_collaborateurs").select("projet_id, user_id"),
+      supabase.from("projet_poles").select("projet_id, pole_id"),
+      supabase.from("adhesions").select("pole_id, user_id"),
     ]);
+    setRewardData({ collabRows: collabs.data || [], extraRows: extras.data || [], adhesionRows: adhesions.data || [] });
     setCollaborators(groupCollaborators(collabs.data || []));
     setPoles(poleRows.data || []);
     setSousMissions(missions.data || []);
@@ -223,6 +230,7 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
   const activeProjects = projets.filter((projet) => (progressOf(projet) ?? 0) < 100);
   const doneProjects = projets.filter((projet) => progressOf(projet) === 100);
   const indexIn = (list, id) => Math.max(0, list.findIndex((projet) => projet.id === id));
+  const rewards = computeRewards({ projets, sousMissions, ...rewardData });
   const opened = projets.find((projet) => projet.id === openId);
 
   function published() {
@@ -291,7 +299,7 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
 
       {opened && (
         <ProjectModal onClose={() => setOpenId(null)}>
-          <ProjectCard projet={opened} poleLabel={poleLabels[opened.pole_id]} names={names} photos={photos} collaborators={collaborators[opened.id]} userId={userId}
+          <ProjectCard projet={opened} rewards={rewards[opened.auteur_id]} poleLabel={poleLabels[opened.pole_id]} names={names} photos={photos} collaborators={collaborators[opened.id]} userId={userId}
             onChange={() => { load(); }}
             comments={comments.filter((c) => c.projet_id === opened.id)}
             sousMissions={sousMissions.filter((m) => m.projet_id === opened.id)} />
