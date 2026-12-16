@@ -1,10 +1,10 @@
 # Envoie le rappel d'avancement par Slack aux membres qui ont des projets non terminés.
-# Chaque lundi à 8 h UTC (9 h ou 10 h en France). Aussi lançable à la main depuis l'onglet Actions.
+# Chaque lundi et jeudi à 8 h UTC (9 h ou 10 h en France). Aussi lançable à la main depuis l'onglet Actions.
 name: Rappel Slack
 
 on:
   schedule:
-    - cron: "0 8 * * 1"
+    - cron: "0 8 * * 1,4"
   workflow_dispatch:
     inputs:
       email:

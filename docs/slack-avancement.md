@@ -1,6 +1,6 @@
 # Rappel d'avancement par Slack
 
-Chaque lundi (par défaut), les membres qui ont des projets **non terminés** (avancement < 100 %) reçoivent un message privé Slack : « N'oublie pas d'actualiser ton avancement », puis un message par projet avec une jauge par sous-avancement.
+Chaque lundi et jeudi, les membres qui ont des projets **non terminés** (avancement < 100 %) reçoivent un message privé Slack : « N'oublie pas d'actualiser ton avancement », puis un message par projet avec une jauge par sous-avancement.
 Depuis Slack, ils peuvent changer chaque jauge (menu 0 à 100 %), régler l'avancement global d'un projet sans sous-avancement, et ajouter un sous-avancement (bouton « ➕ »). Tout est écrit dans les mêmes tables que le site (`projets`, `projet_sous_missions`).
 
 Aucun script SQL à lancer : les tables 009 existent déjà.
