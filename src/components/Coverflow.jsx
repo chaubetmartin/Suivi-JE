@@ -13,7 +13,7 @@ function useItemSize() {
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, []);
-  return small ? 250 : 350;
+  return small ? 210 : 290;
 }
 
 function CoverflowItem({ index, position, size, active, onSelect, children }) {
