@@ -9,6 +9,7 @@ import { projectProgress } from "../progress";
 import { computeRewards } from "../trophies";
 import { RewardChips } from "./Rewards";
 import { SERVICES } from "../services";
+import SimilarProjects from "./SimilarProjects";
 
 const MAX_PER_CAROUSEL = 10;
 
@@ -84,7 +85,7 @@ export function Comments({ projet, comments, names, photos, userId, onChange }) 
   );
 }
 
-export function ProjectCard({ projet, rewards, poleLabel, comments, sousMissions = [], names, photos = {}, collaborators = [], userId, onChange }) {
+export function ProjectCard({ projet, rewards, poleLabel, comments, sousMissions = [], names, photos = {}, collaborators = [], links = [], projectNames = {}, authors = {}, userId, onChange }) {
   const author = names[projet.auteur_id] || "Membre";
   const cover = imageUrl(projet.image_path);
   const progress = projectProgress(projet, sousMissions);
@@ -142,6 +143,7 @@ export function ProjectCard({ projet, rewards, poleLabel, comments, sousMissions
           </div>
         )}
         {projet.description && <p className="project-description">{projet.description}</p>}
+        <SimilarProjects projet={projet} userId={userId} links={links} projectNames={projectNames} authors={authors} onChange={onChange} />
         <Comments projet={projet} comments={comments} names={names} photos={photos} userId={userId} onChange={onChange} />
       </div>
     </article>
@@ -175,12 +177,13 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
   const [photos, setPhotos] = useState({});
   const [collaborators, setCollaborators] = useState({});
   const [poles, setPoles] = useState([]);
+  const [links, setLinks] = useState([]);
   const [rewardData, setRewardData] = useState({ collabRows: [], extraRows: [], adhesionRows: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const [p, c, n, poleRows, missions, collabs, extras, adhesions] = await Promise.all([
+    const [p, c, n, poleRows, missions, collabs, extras, adhesions, linkRows] = await Promise.all([
       supabase.from("projets").select("*").order("cree_le", { ascending: false }),
       supabase.from("projet_commentaires").select("*").order("cree_le"),
       supabase.from("profils").select("id, nom_prenom, avatar_url"),
@@ -189,7 +192,9 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
       supabase.from("projet_collaborateurs").select("projet_id, user_id"),
       supabase.from("projet_poles").select("projet_id, pole_id"),
       supabase.from("adhesions").select("pole_id, user_id"),
+      supabase.from("projet_liens").select("projet_a, projet_b"),
     ]);
+    setLinks(linkRows.data || []);
     setRewardData({ collabRows: collabs.data || [], extraRows: extras.data || [], adhesionRows: adhesions.data || [] });
     setCollaborators(groupCollaborators(collabs.data || []));
     setPoles(poleRows.data || []);
@@ -303,7 +308,9 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
 
       {opened && (
         <ProjectModal onClose={() => setOpenId(null)}>
-          <ProjectCard projet={opened} rewards={rewards[opened.auteur_id]} poleLabel={poleLabels[opened.pole_id]} names={names} photos={photos} collaborators={collaborators[opened.id]} userId={userId}
+          <ProjectCard projet={opened} rewards={rewards[opened.auteur_id]} poleLabel={poleLabels[opened.pole_id]} names={names} photos={photos} collaborators={collaborators[opened.id]} links={links}
+            projectNames={Object.fromEntries(projets.map((x) => [x.id, x.nom_affaire]))}
+            authors={Object.fromEntries(projets.map((x) => [x.id, x.auteur_id]))} userId={userId}
             onChange={() => { load(); }}
             comments={comments.filter((c) => c.projet_id === opened.id)}
             sousMissions={sousMissions.filter((m) => m.projet_id === opened.id)} />

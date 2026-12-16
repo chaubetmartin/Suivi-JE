@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import { SERVICES } from "../services";
+import { linkRow } from "../similar";
+import SimilarProjects from "./SimilarProjects";
 
 export default function NewProjectForm({ userId, poleIds, onPublished }) {
   const [nomAffaire, setNomAffaire] = useState("");
@@ -8,6 +10,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
   const [description, setDescription] = useState("");
   const [image, setImage] = useState(null);
   const [collabIds, setCollabIds] = useState([]);
+  const [similarIds, setSimilarIds] = useState([]);
   const [members, setMembers] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -60,6 +63,12 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
         .insert(collabIds.map((id) => ({ projet_id: created.id, user_id: id })));
       collabError = error;
     }
+    let linkError = null;
+    if (!insertError && similarIds.length) {
+      const { error } = await supabase.from("projet_liens")
+        .insert(similarIds.map((id) => linkRow(created.id, id)));
+      linkError = error;
+    }
     setBusy(false);
     if (insertError) {
       if (imagePath) await supabase.storage.from("projets").remove([imagePath]);
@@ -77,6 +86,9 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
         ? "Projet publié, mais sans les collaborateurs : lancez supabase/migrations/013_projet_collaborateurs.sql dans Supabase."
         : "Projet publié, mais les collaborateurs n'ont pas été enregistrés : " + collabError.message);
     }
+    if (linkError && !extraError && !collabError) {
+      setError("Projet publié, mais les projets n'ont pas été associés : " + linkError.message);
+    }
     if (extraError) {
       setError(extraError.code === "42P01" || extraError.code === "PGRST205"
         ? "Projet publié dans le pôle principal seulement : lancez supabase/migrations/012_projet_plusieurs_poles.sql dans Supabase pour les autres pôles."
@@ -85,6 +97,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
     setNomAffaire("");
     setServiceIds([]);
     setCollabIds([]);
+    setSimilarIds([]);
     setDescription("");
     setImage(null);
     form.reset();
@@ -140,6 +153,8 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
       <textarea id="description-projet" rows="3" maxLength="2000" value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Présentez le projet, où vous en êtes, ce dont vous avez besoin…" />
+      <SimilarProjects userId={userId} nom={nomAffaire} description={description}
+        picked={similarIds} onPick={setSimilarIds} />
       <label htmlFor="image-projet">Image (facultative)</label>
       <input id="image-projet" type="file" accept="image/*"
         onChange={(e) => setImage(e.target.files?.[0] || null)} />
