@@ -173,7 +173,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
   );
 
   return (
-    <section className="my-profile" aria-label="Mon profil">
+    <section className="my-profile" aria-label="Mes stats">
       <header className="my-profile-head">
         {avatarUrl
           ? <img className="avatar big" src={avatarUrl} alt="" referrerPolicy="no-referrer" />

@@ -131,11 +131,11 @@ export default function Portal({ session, onLogout }) {
         {savingKey && <small className="saving">Enregistrement…</small>}
         <nav className="view-nav" aria-label="Sections du portail">
           <button type="button" aria-current={view === "projets" ? "page" : undefined}
-            onClick={() => { setFocusProjectId(null); setView("projets"); }}>Projets des membres</button>
+            onClick={() => { setFocusProjectId(null); setView("projets"); }}>Projet à la une</button>
           <button type="button" aria-current={view === "services" ? "page" : undefined}
-            onClick={() => { setView("services"); refreshCounts(); }}>Services</button>
+            onClick={() => { setView("services"); refreshCounts(); }}>Tout les projet</button>
           <button type="button" aria-current={view === "profil" ? "page" : undefined}
-            onClick={() => setView("profil")}>Mon profil</button>
+            onClick={() => setView("profil")}>Mes stats</button>
         </nav>
         {view === "projets" ? (
           <Projects key={focusProjectId || "all"} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
@@ -144,7 +144,7 @@ export default function Portal({ session, onLogout }) {
             onOpenProject={openProject} />
         ) : (
           <div className="services-layout">
-            <div className="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
+            <div className="tabs" role="tablist" aria-label="Tout les projet" aria-orientation="vertical">
               {SERVICES.map((service) => {
                 const count = counts[service.id] || { membres: 0, projets: 0 };
                 return (
