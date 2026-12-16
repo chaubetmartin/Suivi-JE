@@ -1,18 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import { SERVICES } from "../services";
 
 export default function NewProjectForm({ userId, poleIds, onPublished }) {
   const [nomAffaire, setNomAffaire] = useState("");
-  const [serviceId, setServiceId] = useState("");
+  const [serviceIds, setServiceIds] = useState([]);
   const [description, setDescription] = useState("");
   const [image, setImage] = useState(null);
+  const [collabIds, setCollabIds] = useState([]);
+  const [members, setMembers] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  // Les autres membres, proposés pour « J'ai travaillé avec… »
+  useEffect(() => {
+    let alive = true;
+    supabase.from("profils").select("id, nom_prenom").then(({ data }) => {
+      if (!alive) return;
+      setMembers((data || []).filter((m) => m.id !== userId && m.nom_prenom)
+        .sort((x, y) => x.nom_prenom.localeCompare(y.nom_prenom, "fr")));
+    });
+    return () => { alive = false; };
+  }, [userId]);
 
   async function publish(event) {
     event.preventDefault();
     const form = event.currentTarget;
+    if (!serviceIds.length) return;
     setBusy(true);
     setError("");
     let imagePath = null;
@@ -26,12 +40,26 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
         return;
       }
     }
-    const { error: insertError } = await supabase.from("projets").insert({
+    // Le premier pôle coché est le pôle principal ; les autres vont dans projet_poles.
+    const [mainId, ...otherIds] = serviceIds;
+    const { data: created, error: insertError } = await supabase.from("projets").insert({
       nom_affaire: nomAffaire.trim(),
       description: description.trim() || null,
       image_path: imagePath,
-      pole_id: poleIds[serviceId],
-    });
+      pole_id: poleIds[mainId],
+    }).select("id").single();
+    let extraError = null;
+    if (!insertError && otherIds.length) {
+      const { error } = await supabase.from("projet_poles")
+        .insert(otherIds.map((id) => ({ projet_id: created.id, pole_id: poleIds[id] })));
+      extraError = error;
+    }
+    let collabError = null;
+    if (!insertError && collabIds.length) {
+      const { error } = await supabase.from("projet_collaborateurs")
+        .insert(collabIds.map((id) => ({ projet_id: created.id, user_id: id })));
+      collabError = error;
+    }
     setBusy(false);
     if (insertError) {
       if (imagePath) await supabase.storage.from("projets").remove([imagePath]);
@@ -44,8 +72,19 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
       );
       return;
     }
+    if (collabError && !extraError) {
+      setError(collabError.code === "42P01" || collabError.code === "PGRST205"
+        ? "Projet publié, mais sans les collaborateurs : lancez supabase/migrations/013_projet_collaborateurs.sql dans Supabase."
+        : "Projet publié, mais les collaborateurs n'ont pas été enregistrés : " + collabError.message);
+    }
+    if (extraError) {
+      setError(extraError.code === "42P01" || extraError.code === "PGRST205"
+        ? "Projet publié dans le pôle principal seulement : lancez supabase/migrations/012_projet_plusieurs_poles.sql dans Supabase pour les autres pôles."
+        : "Projet publié, mais pas dans tous les pôles : " + extraError.message);
+    }
     setNomAffaire("");
-    setServiceId("");
+    setServiceIds([]);
+    setCollabIds([]);
     setDescription("");
     setImage(null);
     form.reset();
@@ -72,13 +111,31 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
       <label htmlFor="nom-affaire">Nom de l'affaire</label>
       <input id="nom-affaire" required maxLength="120" value={nomAffaire}
         onChange={(e) => setNomAffaire(e.target.value)} placeholder="Audit énergétique pour…" />
-      <label htmlFor="pole-projet">Pôle</label>
-      <select id="pole-projet" required value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
-        <option value="" disabled>Choisir un pôle…</option>
+      <fieldset className="pole-choices">
+        <legend>Pôles (un ou plusieurs)</legend>
         {allowedServices.map((service) => (
-          <option key={service.id} value={service.id}>{service.label}</option>
+          <label key={service.id} className="pole-choice">
+            <input type="checkbox" checked={serviceIds.includes(service.id)}
+              onChange={() => setServiceIds((ids) =>
+                ids.includes(service.id) ? ids.filter((x) => x !== service.id) : [...ids, service.id])} />
+            {service.label}
+          </label>
         ))}
-      </select>
+      </fieldset>
+      {members.length > 0 && (
+        <fieldset className="pole-choices">
+          <legend>J'ai travaillé avec (facultatif)</legend>
+          <p className="page-intro">Le projet apparaîtra aussi dans le pôle de ces membres.</p>
+          {members.map((member) => (
+            <label key={member.id} className="pole-choice">
+              <input type="checkbox" checked={collabIds.includes(member.id)}
+                onChange={() => setCollabIds((ids) =>
+                  ids.includes(member.id) ? ids.filter((x) => x !== member.id) : [...ids, member.id])} />
+              {member.nom_prenom}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <label htmlFor="description-projet">Votre commentaire</label>
       <textarea id="description-projet" rows="3" maxLength="2000" value={description}
         onChange={(e) => setDescription(e.target.value)}
@@ -86,7 +143,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
       <label htmlFor="image-projet">Image (facultative)</label>
       <input id="image-projet" type="file" accept="image/*"
         onChange={(e) => setImage(e.target.files?.[0] || null)} />
-      <button type="submit" className="primary-button" disabled={busy || !nomAffaire.trim() || !serviceId}>
+      <button type="submit" className="primary-button" disabled={busy || !nomAffaire.trim() || !serviceIds.length}>
         {busy ? "Publication…" : "Publier"}
       </button>
       {error && <p className="message erreur" role="status">{error}</p>}

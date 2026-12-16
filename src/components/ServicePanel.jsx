@@ -4,19 +4,19 @@ import { supabase } from "../supabase";
 import ProgressDonut from "./ProgressDonut";
 import { ProjectCard, imageUrl } from "./Projects";
 import { projectProgress } from "../progress";
+import { polesOfProject, groupCollaborators } from "../projectPoles";
 
-// Code PostgreSQL renvoyé quand une colonne n'existe pas encore
-// (tant que supabase/migrations/001_fichiers_par_service.sql n'a pas été exécuté).
+// Code PostgreSQL renvoyé quand une colonne n'existe pas encore (script 001 pas encore exécuté).
 const UNDEFINED_COLUMN = "42703";
+
+function displayName(path) {
+  return path.split("/").pop().replace(/^\d+-/, "");
+}
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
 function initials(text) {
   return text.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
-}
-
-function displayName(path) {
-  return path.split("/").pop().replace(/^\d+-/, "");
 }
 
 export default function ServicePanel({ service, session, texts, saveText, canEdit = false, onChanged = () => {} }) {
@@ -25,14 +25,14 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [projects, setProjects] = useState([]);
   const [names, setNames] = useState({});
   const [photos, setPhotos] = useState({});
+  const [files, setFiles] = useState([]);
+  const [, setLegacyFiles] = useState(false);
+  const [collaborators, setCollaborators] = useState({});
   const [openProjectId, setOpenProjectId] = useState(null);
   const [comments, setComments] = useState([]);
   const [sousMissions, setSousMissions] = useState([]);
-  const [selectedMember, setSelectedMember] = useState(null);
-  const [files, setFiles] = useState([]);
-  // true tant que la table "fichiers" n'a pas de colonne pole_id :
-  // on garde alors l'ancien comportement (fichiers visibles dans tous les services).
-  const [, setLegacyFiles] = useState(false);
+  // Filtre par membre : liste vide = tous les projets, sinon les projets des membres cochés.
+  const [pickedIds, setPickedIds] = useState([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const user = session.user;
@@ -48,8 +48,6 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     setNames(nameById);
     setPhotos(Object.fromEntries((profils || []).filter((p) => p.avatar_url).map((p) => [p.id, p.avatar_url])));
     setMembers(list);
-    setSelectedMember((current) =>
-      list.some((m) => m.userId === current) ? current : (list[0]?.userId || null));
   }, []);
 
   const loadFiles = useCallback(async (id) => {
@@ -71,9 +69,17 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   }, []);
 
   const loadProjects = useCallback(async (id) => {
-    const { data } = await supabase.from("projets").select("*").eq("pole_id", id)
-      .order("cree_le", { ascending: false });
-    setProjects(data || []);
+    // Projets de ce pôle : pôle principal, pôles ajoutés, ou pôle d'un membre avec qui l'auteur a travaillé.
+    const [all, extra, collabs, adhesions] = await Promise.all([
+      supabase.from("projets").select("*"),
+      supabase.from("projet_poles").select("projet_id, pole_id"),
+      supabase.from("projet_collaborateurs").select("projet_id, user_id"),
+      supabase.from("adhesions").select("pole_id, user_id"),
+    ]);
+    setCollaborators(groupCollaborators(collabs.data || []));
+    const list = (all.data || []).filter((projet) =>
+      polesOfProject(projet, extra.data || [], collabs.data || [], adhesions.data || []).has(id));
+    setProjects(list.sort((x, y) => y.cree_le.localeCompare(x.cree_le)));
   }, []);
 
   const loadComments = useCallback(async () => {
@@ -122,6 +128,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     setBusy(false);
   }
 
+  const openedProject = projects.find((p) => p.id === openProjectId);
   async function openFile(path) {
     const { data, error } = await supabase.storage.from("documents").createSignedUrl(path, 300);
     if (error || !data?.signedUrl) {
@@ -147,9 +154,15 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     setBusy(false);
   }
 
-  const memberFiles = files.filter((f) => f.id_utilisateur === selectedMember);
-  const openedProject = projects.find((p) => p.id === openProjectId);
-  const selected = members.find((m) => m.userId === selectedMember);
+  // Membres proposés au curseur : ceux du pôle et les auteurs de projets du pôle, par ordre alphabétique.
+  const filterMembers = [...new Set([...members.map((m) => m.userId), ...projects.map((p) => p.auteur_id)])]
+    .map((id) => ({ userId: id, name: names[id] || "Membre" }))
+    .sort((x, y) => x.name.localeCompare(y.name, "fr"));
+  // Fichiers déposés : ceux des membres choisis, ou de tout le monde par défaut.
+  const shownFiles = pickedIds.length ? files.filter((f) => pickedIds.includes(f.id_utilisateur)) : files;
+  const shownProjects = pickedIds.length ? projects.filter((p) => pickedIds.includes(p.auteur_id)) : projects;
+  const togglePicked = (id) =>
+    setPickedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
   return (
     <section className="content-card" aria-labelledby={`${service.id}-title`}>
@@ -165,47 +178,24 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
         {joined ? "Me retirer" : "Me rattacher"}
       </button>
 
-      {members.length > 0 && (
-        <>
-          <div className="member-actions" role="tablist" aria-label={`Membres de ${service.label}`}>
-            {members.map((member) => (
-              <button key={member.userId} role="tab"
-                aria-selected={selectedMember === member.userId}
-                className="member-chip"
-                onClick={() => setSelectedMember(member.userId)}>
+      <div className="pole-projects">
+        <h3>Projets du pôle</h3>
+        {filterMembers.length > 0 && (
+          <div className="member-filter" role="group" aria-label="Filtrer par membre">
+            <button type="button" className="member-chip" aria-pressed={pickedIds.length === 0}
+              onClick={() => setPickedIds([])}>Tous</button>
+            {filterMembers.map((member) => (
+              <button key={member.userId} type="button" className="member-chip"
+                aria-pressed={pickedIds.includes(member.userId)} onClick={() => togglePicked(member.userId)}>
                 <Avatar size="small" name={member.name} url={photos[member.userId]} />
                 {member.name}
               </button>
             ))}
           </div>
-          {selected && (
-            <div className="member-panel" role="tabpanel">
-              <h3>Fichiers de {selected.name}</h3>
-              {memberFiles.length ? (
-                <ul className="liste-fichiers">
-                  {memberFiles.map((file) => (
-                    <li key={file.id}>
-                      <button className="file-link" onClick={() => openFile(file.chemin_stockage)}>
-                        {displayName(file.chemin_stockage)}
-                      </button>
-                      {file.id_utilisateur === user.id && (
-                        <button className="supprimer-fichier" onClick={() => deleteFile(file)} disabled={busy}>
-                          Supprimer
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : <p className="empty-files">Aucun fichier déposé.</p>}
-            </div>
-          )}
-        </>
-      )}
-      <div className="pole-projects">
-        <h3>Projets du pôle</h3>
-        {projects.length ? (
+        )}
+        {shownProjects.length ? (
           <ul className="pole-cards">
-            {projects.map((projet) => {
+            {shownProjects.map((projet) => {
               const cover = imageUrl(projet.image_path);
               const missions = sousMissions.filter((m) => m.projet_id === projet.id);
               const progress = projectProgress(projet, missions);
@@ -234,17 +224,37 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
               );
             })}
           </ul>
-        ) : <p className="empty-files">Aucun projet publié dans ce pôle.</p>}
+        ) : <p className="empty-files">{pickedIds.length ? "Aucun projet des membres choisis dans ce pôle." : "Aucun projet publié dans ce pôle."}</p>}
         {openedProject && (
           <div className="project-popup">
             <button type="button" className="close-project" aria-label="Fermer la carte du projet"
               onClick={() => setOpenProjectId(null)}>×</button>
-            <ProjectCard projet={openedProject} poleLabel={service.label} names={names} photos={photos} userId={user.id}
+            <ProjectCard projet={openedProject} poleLabel={service.label} names={names} photos={photos} collaborators={collaborators[openedProject.id]} userId={user.id}
               comments={comments.filter((c) => c.projet_id === openedProject.id)}
               sousMissions={sousMissions.filter((m) => m.projet_id === openedProject.id)}
               onChange={reloadProjects} />
           </div>
         )}
+      </div>
+      <div className="member-panel">
+        <h3>Fichiers déposés</h3>
+        {shownFiles.length ? (
+          <ul className="liste-fichiers">
+            {shownFiles.map((file) => (
+              <li key={file.id}>
+                <button className="file-link" onClick={() => openFile(file.chemin_stockage)}>
+                  {displayName(file.chemin_stockage)}
+                </button>
+                <span className="file-owner"> · {names[file.id_utilisateur] || "Membre"}</span>
+                {file.id_utilisateur === user.id && (
+                  <button className="supprimer-fichier" onClick={() => deleteFile(file)} disabled={busy}>
+                    Supprimer
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="empty-files">Aucun fichier déposé.</p>}
       </div>
       {notice && <p className="message erreur" role="status">{notice}</p>}
     </section>

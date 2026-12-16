@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import { SERVICES } from "../services";
+import { polesOfProject } from "../projectPoles";
 import ProfileNameForm from "./ProfileNameForm";
 import MyProfile from "./MyProfile";
 import Projects from "./Projects";
@@ -22,10 +23,12 @@ export default function Portal({ session, onLogout }) {
 
   // Nombre de membres et de projets de chaque pôle, affichés dans la barre de gauche
   const refreshCounts = useCallback(async () => {
-    const [poles, adhesions, projets] = await Promise.all([
+    const [poles, adhesions, projets, extras, collabs] = await Promise.all([
       supabase.from("poles").select("id, cle"),
-      supabase.from("adhesions").select("pole_id"),
-      supabase.from("projets").select("pole_id"),
+      supabase.from("adhesions").select("pole_id, user_id"),
+      supabase.from("projets").select("id, pole_id"),
+      supabase.from("projet_poles").select("projet_id, pole_id"),
+      supabase.from("projet_collaborateurs").select("projet_id, user_id"),
     ]);
     const keyById = Object.fromEntries((poles.data || []).map((pole) => [pole.id, pole.cle]));
     const next = {};
@@ -36,7 +39,9 @@ export default function Portal({ session, onLogout }) {
       next[key][field] += 1;
     };
     (adhesions.data || []).forEach((row) => bump(row.pole_id, "membres"));
-    (projets.data || []).forEach((row) => bump(row.pole_id, "projets"));
+    (projets.data || []).forEach((projet) =>
+      polesOfProject(projet, extras.data || [], collabs.data || [], adhesions.data || [])
+        .forEach((poleId) => bump(poleId, "projets")));
     setCounts(next);
   }, []);
 
