@@ -424,7 +424,8 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
   position: absolute; top: .6rem; right: .6rem; display: grid; place-items: center; padding: 3px;
   border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
 }
-.project-modal { position: relative; width: min(760px, 100%); border-radius: .85rem; background: #fff; overflow: hidden; }
+.project-modal { position: relative; width: min(600px, 100%); max-height: calc(100vh - 2rem); overflow-y: auto; border-radius: .85rem; background: #fff; }
+.project-modal .project-cover { aspect-ratio: 16 / 5; max-height: 150px; }
 .project-modal .project-card { border: 0; box-shadow: none; border-radius: 0; }
 .project-modal .close-project { top: .75rem; right: .75rem; }
 .projects .add-project { margin-top: 0; }
