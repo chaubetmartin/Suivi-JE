@@ -10,6 +10,8 @@ import { computeRewards } from "../trophies";
 import { RewardChips } from "./Rewards";
 import { SERVICES } from "../services";
 
+const MAX_PER_CAROUSEL = 10;
+
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 
 function initials(name) {
@@ -227,8 +229,10 @@ export default function Projects({ session, allowedPoleIds = [], initialProjectI
     poles.map((pole) => [pole.id, SERVICES.find((service) => service.id === pole.cle)?.label])
   );
   const progressOf = (projet) => projectProgress(projet, sousMissions.filter((m) => m.projet_id === projet.id));
-  const activeProjects = projets.filter((projet) => (progressOf(projet) ?? 0) < 100);
-  const doneProjects = projets.filter((projet) => progressOf(projet) === 100);
+  // « À la une » : les 10 derniers projets en cours et les 10 derniers terminés (les plus récents d'abord).
+  // Les autres ne sont pas supprimés : ils restent dans les pôles (onglet « Tous les projets »).
+  const activeProjects = projets.filter((projet) => (progressOf(projet) ?? 0) < 100).slice(0, MAX_PER_CAROUSEL);
+  const doneProjects = projets.filter((projet) => progressOf(projet) === 100).slice(0, MAX_PER_CAROUSEL);
   const indexIn = (list, id) => Math.max(0, list.findIndex((projet) => projet.id === id));
   const rewards = computeRewards({ projets, sousMissions, ...rewardData });
   const opened = projets.find((projet) => projet.id === openId);
