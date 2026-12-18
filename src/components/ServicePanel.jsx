@@ -6,6 +6,8 @@ import { ProjectCard, imageUrl } from "./Projects";
 import { projectProgress } from "../progress";
 import { polesOfProject, groupCollaborators } from "../projectPoles";
 import { computeRewards } from "../trophies";
+import { contentOf } from "../poleContent";
+import PostePicker, { PosteRecap } from "./PostePicker";
 
 // Code PostgreSQL renvoyé quand une colonne n'existe pas encore (script 001 pas encore exécuté).
 const UNDEFINED_COLUMN = "42703";
@@ -35,9 +37,11 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [sousMissions, setSousMissions] = useState([]);
   // Filtre par membre : liste vide = tous les projets, sinon les projets des membres cochés.
   const [pickedIds, setPickedIds] = useState([]);
+  const [posteRows, setPosteRows] = useState([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const user = session.user;
+  const content = contentOf(service.id);
   const joined = members.some((m) => m.userId === user.id);
 
   const loadMembers = useCallback(async (id) => {
@@ -51,6 +55,25 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     setPhotos(Object.fromEntries((profils || []).filter((p) => p.avatar_url).map((p) => [p.id, p.avatar_url])));
     setMembers(list);
   }, []);
+
+  const loadPostes = useCallback(async () => {
+    // Table absente (script 016 pas encore exécuté) : on ignore simplement.
+    const { data } = await supabase.from("membre_postes").select("user_id, poste_id").eq("pole_cle", service.id);
+    setPosteRows(data || []);
+  }, [service.id]);
+
+  useEffect(() => { loadPostes(); }, [loadPostes]);
+
+  async function togglePoste(posteId, on) {
+    setBusy(true);
+    setNotice("");
+    const result = on
+      ? await supabase.from("membre_postes").delete().eq("pole_cle", service.id).eq("user_id", user.id).eq("poste_id", posteId)
+      : await supabase.from("membre_postes").insert({ pole_cle: service.id, poste_id: posteId, user_id: user.id });
+    if (result.error) setNotice("Choix du poste impossible : " + result.error.message);
+    await loadPostes();
+    setBusy(false);
+  }
 
   const loadFiles = useCallback(async (id) => {
     const columns = "id, id_utilisateur, chemin_stockage, modifie_le";
@@ -177,11 +200,26 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
         onBlur={(e) => saveText(`${service.key}-description`, e.currentTarget.textContent)}>
         {texts[`${service.key}-description`] || service.description}
       </p>
+      {content.presentation.length > 0 && (
+        <div className="pole-presentation">
+          {content.presentation.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </div>
+      )}
       <button className="join-button" onClick={toggleMembership} disabled={busy || !poleId}>
         {joined ? "Me retirer" : "Me rattacher"}
       </button>
 
+      {joined && (
+        <PostePicker postes={content.postes} busy={busy}
+          chosen={posteRows.filter((r) => r.user_id === user.id).map((r) => r.poste_id)}
+          onToggle={togglePoste} />
+      )}
+
       <div className="pole-projects">
+        {pickedIds.map((id) => (
+          <PosteRecap key={id} name={names[id] || "Membre"}
+            postes={content.postes.filter((poste) => posteRows.some((r) => r.user_id === id && r.poste_id === poste.id))} />
+        ))}
         <h3>Projets du pôle</h3>
         {filterMembers.length > 0 && (
           <div className="member-filter" role="group" aria-label="Filtrer par membre">
