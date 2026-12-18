@@ -590,10 +590,11 @@ input[type="file"] { color: var(--text-soft); }
 .pole-presentation p { margin: .4rem 0; line-height: 1.5; }
 .member-chip-text { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
 .member-chip-text small { font-weight: 400; font-size: .75rem; opacity: .85; }
-.poste-recap { background: var(--blue-tint); color: var(--black); border-radius: 12px; padding: .8rem 1rem; margin: .8rem 0; }
-.poste-recap h4 { margin: 0 0 .4rem; color: var(--navy); }
-.poste-recap h5 { margin: .6rem 0 .2rem; color: var(--navy); }
-.poste-recap strong, .poste-recap summary { color: var(--navy); }
+.poste-recap { background: var(--night); color: var(--text); border: 1px solid rgb(255 201 40 / 60%); border-radius: 12px; padding: .8rem 1rem; margin: .8rem 0; }
+.poste-recap h4 { margin: 0 0 .4rem; color: var(--text); }
+.poste-recap h5 { margin: .8rem 0 .2rem; color: var(--yellow); }
+.poste-recap strong, .poste-recap summary { color: var(--yellow); }
 .poste-recap summary { cursor: pointer; }
+.content-card .poste-recap p, .poste-recap li, .poste-recap em { color: var(--text); }
 .poste-recap-item p { margin: .2rem 0; }
 .poste-recap-item ul { margin: .3rem 0 .6rem 1.2rem; }
