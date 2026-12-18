@@ -603,3 +603,5 @@ input[type="file"] { color: var(--text-soft); }
 .poste-recap h4 { margin: 0 0 .4rem; }
 .poste-recap-item p { margin: .2rem 0; }
 .poste-recap-item ul { margin: .3rem 0 .6rem 1.2rem; }
+.poste-recap h5 { margin: .6rem 0 .2rem; }
+.poste-recap summary { cursor: pointer; }
