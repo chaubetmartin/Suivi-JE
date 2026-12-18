@@ -5,7 +5,6 @@
 //   postes       : [{ id, label, resume: [paragraphes], objectifs: [...], missions, disponibilite }]
 //   missions     : liste de textes, de { t, sous: [textes] } ou de { titre, missions: [...] }
 // L'id d'un poste est enregistré en base : ne pas le changer une fois publié.
-// Les postes de Trésorerie ne sont pas ici : le portail n'a pas (encore) de pôle Trésorerie.
 export const POLE_CONTENT = {
   "panel-commercial": {
     "presentation": [],
@@ -690,6 +689,64 @@ export const POLE_CONTENT = {
           "Mettre en place une relation de confiance avec les membres et intervenir pour remotiver ou apaiser les tensions en cas de besoin."
         ],
         "disponibilite": "Le poste de Secrétaire Général·e à de nombreuses missions à réaliser. Il doit passer un minimum de 3 heures par semaine pour veiller à l’organisation et au suivi des Conseils d’administration hors période RFP. Durant le RFP, il doit passer un minimum de 12h par semaine pour l’organisation des différentes étapes. Il doit être joignable à tout moment et doit vérifier quotidiennement l’ensemble des informations sur Slack afin de se tenir au courant et participer à l’avancement des projets de la structure."
+      }
+    ]
+  },
+  "panel-tresorerie": {
+    "presentation": [],
+    "postes": [
+      {
+        "id": "tresorier",
+        "label": "Trésorier·e",
+        "resume": [
+          "Dans le cadre du développement de l’activité de N7 Consulting– la Junior-Entreprise de l’ENSEEIHT– le trésorier·e est, avec le président·e, civilement et pénalement responsable de la gestion de l’association.",
+          "Membre du bureau, il ou elle est le ou la responsable du pôle trésorerie et il ou elle est chargé·e de la gestion financière de la structure."
+        ],
+        "objectifs": [
+          "Veiller à la stabilité financière de la Junior.",
+          "Assurer l’efficience du pôle trésorerie.",
+          "Piloter la stratégie via la gestion du budget.",
+          "Impliquer l’ensemble des membres de la Junior dans la trésorerie.",
+          "Suivre les dettes et créances.",
+          "Emission des documents comptables et contrôle des écritures."
+        ],
+        "missions": [
+          "Emettre les pièces comptables, les déclaratifs sociaux et fiscaux et de les archiver.",
+          "Effectuer les paiements, suivre les paiements clients et encaisser les chèques.",
+          "Emettre et vérifier l’ERB mensuel.",
+          "Mettre à jour le tableau de suivi.",
+          "Participer à la clôture comptable en coopération avec l’expert-comptable.",
+          "Éditer le budget prévisionnel en lien à la stratégie en début de mandat.",
+          "Suivre et actualiser le budget avec le plan d’actions.",
+          "Accéder aux comptes bancaires de l’association, gérer les fonds et les placements.",
+          "Participer au RFP en dispensant des formations couvrant l’ensemble des bases de la trésorerie et en compléter le book de passation Trésorier·e.",
+          "Communiquer et faire voter les décisions prises auprès du Conseil d’Administration."
+        ],
+        "disponibilite": "Cela peut varier de 15 à 25h par semaine, selon les périodes d’activité."
+      },
+      {
+        "id": "vice-tresorier",
+        "label": "Vice-Trésorier·e",
+        "resume": [
+          "Dans le cadre du développement de l’activité de N7 Consulting – la Junior-Entreprise de l’ENSEEIHT – le vice trésorier·e est chargé de se tenir au courant de la comptabilité de la Junior. Il fait partie du pôle trésorerie."
+        ],
+        "objectifs": [
+          "Tenir à la comptabilité de la Junior à jour en transmettant les documents à l’experte-comptable",
+          "Assurer la pérennité financière de la Junior par la comptabilité.",
+          "Assurer la bonne réalisation de la clôture comptable avec l'expert-comptable.",
+          "Permettre le double contrôle interne grâce à l’ERB, au lettrage et aux vérifications."
+        ],
+        "missions": [
+          "Saisir les différentes pièces comptables en comptabilité, lettrer les comptes fournisseurs.",
+          "Vérifier les factures clients et les bulletins de versement édités par le trésorier.",
+          "Editer l’ERB mensuel.",
+          "Vérifier et signer les notes de frais.",
+          "Participer à l’édition du budget avec les autres membres du pôle. -  Conduire la clôture comptable.",
+          "Communiquer avec l’expert-comptable pour toutes questions.",
+          "S’auto-former à l’aide du book de passation Vice-Trésorier.ière et du book technique.",
+          "Prendre part au RFP en dispensant des formations et compléter le book de passation Vice-Trésorier·e et le book technique."
+        ],
+        "disponibilite": "En moyenne 4h par semaine, selon les périodes et l’activité."
       }
     ]
   }
