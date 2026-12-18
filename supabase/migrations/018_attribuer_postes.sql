@@ -9,26 +9,30 @@ revoke insert, delete on public.membre_postes from authenticated;
 
 -- 2) Fonction pour attribuer un poste à un membre (par son adresse e-mail).
 --    Elle le rattache aussi au pôle. À lancer depuis le SQL Editor.
-create or replace function public.attribuer_poste(p_email text, p_pole text, p_poste text)
+drop function if exists public.attribuer_poste(text, text, text);
+
+create function public.attribuer_poste(p_email text, p_pole text, p_poste text)
 returns text
 language plpgsql
 as $$
 declare
   v_user uuid;
-  v_pole public.poles.id%type;
 begin
   select id into v_user from auth.users where lower(email) = lower(p_email);
   if v_user is null then return 'Adresse inconnue : ' || p_email; end if;
-  select id into v_pole from public.poles where cle = p_pole;
-  if v_pole is null then return 'Pôle inconnu : ' || p_pole; end if;
+  if not exists (select 1 from public.poles where cle = p_pole) then
+    return 'Pôle inconnu : ' || p_pole;
+  end if;
 
   insert into public.membre_postes (user_id, pole_cle, poste_id)
   values (v_user, p_pole, p_poste)
   on conflict do nothing;
 
-  if not exists (select 1 from public.adhesions where user_id = v_user and pole_id = v_pole) then
-    insert into public.adhesions (user_id, pole_id) values (v_user, v_pole);
-  end if;
+  insert into public.adhesions (user_id, pole_id)
+  select v_user, p.id from public.poles p
+  where p.cle = p_pole
+    and not exists (select 1 from public.adhesions a where a.user_id = v_user and a.pole_id = p.id);
+
   return 'OK : ' || p_email || ' -> ' || p_pole || ' / ' || p_poste;
 end;
 $$;
