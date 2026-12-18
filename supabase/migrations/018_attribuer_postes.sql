@@ -15,7 +15,7 @@ language plpgsql
 as $$
 declare
   v_user uuid;
-  v_pole uuid;
+  v_pole public.poles.id%type;
 begin
   select id into v_user from auth.users where lower(email) = lower(p_email);
   if v_user is null then return 'Adresse inconnue : ' || p_email; end if;
