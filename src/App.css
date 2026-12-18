@@ -585,23 +585,15 @@ input[type="file"] { color: var(--text-soft); }
   .comment-bubble::before { left: 2rem; top: -8px; transform: rotate(135deg); }
 }
 
-/* Présentation du pôle, choix du poste et récapitulatif */
+/* Présentation du pôle, poste et récapitulatif */
 .pole-presentation { margin: 1rem 0; }
 .pole-presentation p { margin: .4rem 0; line-height: 1.5; }
-.poste-picker ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.poste-switch {
-  display: inline-flex; align-items: center; gap: .6rem; cursor: pointer;
-  border: 1px solid var(--navy); background: #fff; border-radius: 999px; padding: .3rem .9rem .3rem .4rem;
-}
-.poste-switch:disabled { opacity: .6; cursor: default; }
-.poste-knob { width: 2.2rem; height: 1.2rem; border-radius: 999px; background: #c9ced6; position: relative; transition: background .2s; }
-.poste-knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.2rem - 4px); height: calc(1.2rem - 4px); border-radius: 50%; background: #fff; transition: transform .2s; }
-.poste-switch[aria-checked="true"] .poste-knob { background: var(--navy); }
-.poste-switch[aria-checked="true"] .poste-knob::after { transform: translateX(1rem); }
-.poste-switch:focus-visible { outline: 2px solid var(--yellow-dark); outline-offset: 2px; }
-.poste-recap { background: var(--blue-tint); border-radius: 12px; padding: .8rem 1rem; margin: .8rem 0; }
-.poste-recap h4 { margin: 0 0 .4rem; }
+.member-chip-text { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+.member-chip-text small { font-weight: 400; font-size: .75rem; opacity: .85; }
+.poste-recap { background: var(--blue-tint); color: var(--black); border-radius: 12px; padding: .8rem 1rem; margin: .8rem 0; }
+.poste-recap h4 { margin: 0 0 .4rem; color: var(--navy); }
+.poste-recap h5 { margin: .6rem 0 .2rem; color: var(--navy); }
+.poste-recap strong, .poste-recap summary { color: var(--navy); }
+.poste-recap summary { cursor: pointer; }
 .poste-recap-item p { margin: .2rem 0; }
 .poste-recap-item ul { margin: .3rem 0 .6rem 1.2rem; }
-.poste-recap h5 { margin: .6rem 0 .2rem; }
-.poste-recap summary { cursor: pointer; }

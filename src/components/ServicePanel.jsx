@@ -7,7 +7,7 @@ import { projectProgress } from "../progress";
 import { polesOfProject, groupCollaborators } from "../projectPoles";
 import { computeRewards } from "../trophies";
 import { contentOf } from "../poleContent";
-import PostePicker, { PosteRecap } from "./PostePicker";
+import { PosteRecap } from "./PostePicker";
 
 // Code PostgreSQL renvoyé quand une colonne n'existe pas encore (script 001 pas encore exécuté).
 const UNDEFINED_COLUMN = "42703";
@@ -42,7 +42,6 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const [notice, setNotice] = useState("");
   const user = session.user;
   const content = contentOf(service.id);
-  const joined = members.some((m) => m.userId === user.id);
 
   const loadMembers = useCallback(async (id) => {
     const [{ data: adhesions }, { data: profils }] = await Promise.all([
@@ -63,17 +62,6 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   }, [service.id]);
 
   useEffect(() => { loadPostes(); }, [loadPostes]);
-
-  async function togglePoste(posteId, on) {
-    setBusy(true);
-    setNotice("");
-    const result = on
-      ? await supabase.from("membre_postes").delete().eq("pole_cle", service.id).eq("user_id", user.id).eq("poste_id", posteId)
-      : await supabase.from("membre_postes").insert({ pole_cle: service.id, poste_id: posteId, user_id: user.id });
-    if (result.error) setNotice("Choix du poste impossible : " + result.error.message);
-    await loadPostes();
-    setBusy(false);
-  }
 
   const loadFiles = useCallback(async (id) => {
     const columns = "id, id_utilisateur, chemin_stockage, modifie_le";
@@ -141,19 +129,6 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     return () => { alive = false; };
   }, [service.id, loadMembers, loadFiles, loadProjects]);
 
-  async function toggleMembership() {
-    if (!poleId) return;
-    setBusy(true);
-    setNotice("");
-    const result = joined
-      ? await supabase.from("adhesions").delete().eq("pole_id", poleId).eq("user_id", user.id)
-      : await supabase.from("adhesions").insert({ pole_id: poleId });
-    if (result.error) setNotice("Action impossible : " + result.error.message);
-    await loadMembers(poleId);
-    onChanged();
-    setBusy(false);
-  }
-
   const openedProject = projects.find((p) => p.id === openProjectId);
   async function openFile(path) {
     const { data, error } = await supabase.storage.from("documents").createSignedUrl(path, 300);
@@ -180,9 +155,10 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     setBusy(false);
   }
 
+  const postesOf = (id) => content.postes.filter((poste) => posteRows.some((r) => r.user_id === id && r.poste_id === poste.id));
   // Membres proposés au curseur : ceux du pôle et les auteurs de projets du pôle, par ordre alphabétique.
-  const filterMembers = [...new Set([...members.map((m) => m.userId), ...projects.map((p) => p.auteur_id)])]
-    .map((id) => ({ userId: id, name: names[id] || "Membre" }))
+  const filterMembers = [...new Set([...members.map((m) => m.userId), ...posteRows.map((r) => r.user_id), ...projects.map((p) => p.auteur_id)])]
+    .map((id) => ({ userId: id, name: names[id] || "Membre", postes: postesOf(id).map((poste) => poste.label) }))
     .sort((x, y) => x.name.localeCompare(y.name, "fr"));
   // Fichiers déposés : ceux des membres choisis, ou de tout le monde par défaut.
   const shownFiles = pickedIds.length ? files.filter((f) => pickedIds.includes(f.id_utilisateur)) : files;
@@ -205,20 +181,11 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
           {content.presentation.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>
       )}
-      <button className="join-button" onClick={toggleMembership} disabled={busy || !poleId}>
-        {joined ? "Me retirer" : "Me rattacher"}
-      </button>
-
-      {joined && (
-        <PostePicker postes={content.postes} busy={busy}
-          chosen={posteRows.filter((r) => r.user_id === user.id).map((r) => r.poste_id)}
-          onToggle={togglePoste} />
-      )}
 
       <div className="pole-projects">
         {pickedIds.map((id) => (
           <PosteRecap key={id} name={names[id] || "Membre"}
-            postes={content.postes.filter((poste) => posteRows.some((r) => r.user_id === id && r.poste_id === poste.id))} />
+            postes={postesOf(id)} />
         ))}
         <h3>Projets du pôle</h3>
         {filterMembers.length > 0 && (
@@ -229,7 +196,10 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
               <button key={member.userId} type="button" className="member-chip"
                 aria-pressed={pickedIds.includes(member.userId)} onClick={() => togglePicked(member.userId)}>
                 <Avatar size="small" name={member.name} url={photos[member.userId]} />
-                {member.name}
+                <span className="member-chip-text">
+                  {member.name}
+                  {member.postes.length > 0 && <small>{member.postes.join(" · ")}</small>}
+                </span>
               </button>
             ))}
           </div>
