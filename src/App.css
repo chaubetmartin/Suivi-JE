@@ -591,8 +591,12 @@ input[type="file"] { color: var(--text-soft); }
 }
 
 /* Présentation du pôle, poste et récapitulatif */
-.pole-presentation { margin: 1rem 0; }
-.pole-presentation p { margin: .4rem 0; line-height: 1.5; }
+.pole-presentation { background: var(--night); color: var(--text); border: 1px solid rgb(255 201 40 / 60%); border-radius: 12px; padding: .8rem 1rem; margin: 1rem 0; }
+.pole-presentation summary { cursor: pointer; font-weight: 700; color: var(--yellow); }
+.pole-presentation h5 { margin: .8rem 0 .2rem; color: var(--yellow); }
+.content-card .pole-presentation p, .pole-presentation li { color: var(--text); line-height: 1.5; }
+.pole-presentation p { margin: .5rem 0; }
+.pole-presentation ul { margin: .3rem 0 .6rem 1.2rem; }
 .member-chip-text { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
 .member-chip-text small { font-weight: 400; font-size: .75rem; opacity: .85; }
 .poste-recap { background: var(--night); color: var(--text); border: 1px solid rgb(255 201 40 / 60%); border-radius: 12px; padding: .8rem 1rem; margin: .8rem 0; }
