@@ -1,22 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../supabase";
-import { SERVICES } from "../services";
-import AddProjectButton from "./AddProjectButton";
-import ProgressDonut from "./ProgressDonut";
-import ProgressEditor from "./ProgressEditor";
-import { Comments, imageUrl } from "./Projects";
-import { projectProgress } from "../progress";
-import { computeRewards, NO_REWARDS } from "../trophies";
-import { RewardsPanel } from "./Rewards";
-
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
-
-function initials(text) {
-  return text.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
-}
+import { supabase } from "../../lib/supabase";
+import { projectProgress } from "../../lib/progress";
+import { computeRewards, NO_REWARDS } from "../../lib/rewards";
+import { dateFormat, initials, plural } from "../../lib/format";
+import {
+  fetchProfiles, fetchProjectLinks, imageUrl, removeProjectImage, uploadProjectImage,
+} from "../../lib/supabaseHelpers";
+import { POLES } from "../../data/poles";
+import AddProjectButton from "../../features/projects/AddProjectButton";
+import Comments from "../../features/projects/Comments";
+import ProgressDonut from "../../features/projects/ProgressDonut";
+import ProgressEditor from "../../features/projects/ProgressEditor";
+import { RewardsPanel } from "../../features/projects/RewardsDisplay";
 
 function ProjectEditor({ projet, userId, poles, allowedPoleIds, onSaved, onCancel }) {
-  const currentService = SERVICES.find((s) => poles.find((p) => p.cle === s.id)?.id === projet.pole_id);
+  const currentService = POLES.find((s) => poles.find((p) => p.cle === s.id)?.id === projet.pole_id);
   const [nomAffaire, setNomAffaire] = useState(projet.nom_affaire);
   const [serviceId, setServiceId] = useState(currentService?.id || "");
   const [description, setDescription] = useState(projet.description || "");
@@ -26,7 +24,7 @@ function ProjectEditor({ projet, userId, poles, allowedPoleIds, onSaved, onCance
   const [error, setError] = useState("");
 
   // Pôles proposés : ceux auxquels le membre a accès, plus le pôle actuel du projet.
-  const options = SERVICES.filter((service) => {
+  const options = POLES.filter((service) => {
     if (!service.pole) return false;
     const pole = poles.find((p) => p.cle === service.id);
     return pole && (allowedPoleIds.includes(pole.id) || pole.id === projet.pole_id);
@@ -39,14 +37,13 @@ function ProjectEditor({ projet, userId, poles, allowedPoleIds, onSaved, onCance
     let imagePath = removeImage ? null : projet.image_path;
     let uploadedPath = null;
     if (newImage) {
-      const safeName = newImage.name.replace(/[^\w.-]/g, "_");
-      uploadedPath = `${userId}/${Date.now()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage.from("projets").upload(uploadedPath, newImage);
-      if (uploadError) {
-        setError("Envoi de l'image impossible : " + uploadError.message);
+      const upload = await uploadProjectImage(userId, newImage);
+      if (upload.error) {
+        setError("Envoi de l'image impossible : " + upload.error.message);
         setBusy(false);
         return;
       }
+      uploadedPath = upload.path;
       imagePath = uploadedPath;
     }
     const poleId = poles.find((p) => p.cle === serviceId)?.id ?? null;
@@ -57,7 +54,7 @@ function ProjectEditor({ projet, userId, poles, allowedPoleIds, onSaved, onCance
       image_path: imagePath,
     }).eq("id", projet.id);
     if (updateError) {
-      if (uploadedPath) await supabase.storage.from("projets").remove([uploadedPath]);
+      if (uploadedPath) await removeProjectImage(uploadedPath);
       setError(
         updateError.code === "42501"
           ? "Vous n'avez pas le droit de placer ce projet dans ce pôle."
@@ -67,7 +64,7 @@ function ProjectEditor({ projet, userId, poles, allowedPoleIds, onSaved, onCance
       return;
     }
     if (projet.image_path && projet.image_path !== imagePath) {
-      await supabase.storage.from("projets").remove([projet.image_path]);
+      await removeProjectImage(projet.image_path);
     }
     setBusy(false);
     onSaved();
@@ -106,7 +103,8 @@ function ProjectEditor({ projet, userId, poles, allowedPoleIds, onSaved, onCance
   );
 }
 
-export default function MyProfile({ session, profileName, avatarUrl, allowedPoleIds }) {
+// Onglet « Mes stats » : mes projets (modifier, avancement, commentaires) et mes récompenses.
+export default function MyStatsPage({ session, profileName, avatarUrl, allowedPoleIds }) {
   const userId = session.user.id;
   const [projets, setProjets] = useState([]);
   const [poles, setPoles] = useState([]);
@@ -131,23 +129,18 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
     setProjets(mine);
     setPoles(poleRows.data || []);
     if (mine.length) {
-      const missions = await supabase.from("projet_sous_missions").select("*")
-        .in("projet_id", mine.map((projet) => projet.id)).order("position");
+      const ids = mine.map((projet) => projet.id);
+      const [missions, links, commentRows, profiles] = await Promise.all([
+        supabase.from("projet_sous_missions").select("*").in("projet_id", ids).order("position"),
+        fetchProjectLinks(),
+        supabase.from("projet_commentaires").select("*").in("projet_id", ids).order("cree_le"),
+        fetchProfiles(),
+      ]);
       setSousMissions(missions.data || []);
-      const [collabs, extras, adhesions] = await Promise.all([
-        supabase.from("projet_collaborateurs").select("projet_id, user_id"),
-        supabase.from("projet_poles").select("projet_id, pole_id"),
-        supabase.from("adhesions").select("pole_id, user_id"),
-      ]);
-      setRewardData({ collabRows: collabs.data || [], extraRows: extras.data || [], adhesionRows: adhesions.data || [] });
-      const [{ data }, people] = await Promise.all([
-        supabase.from("projet_commentaires").select("*")
-          .in("projet_id", mine.map((projet) => projet.id)).order("cree_le"),
-        supabase.from("profils").select("id, nom_prenom, avatar_url"),
-      ]);
-      setComments(data || []);
-      setNames(Object.fromEntries((people.data || []).map((x) => [x.id, x.nom_prenom || "Membre"])));
-      setPhotos(Object.fromEntries((people.data || []).filter((x) => x.avatar_url).map((x) => [x.id, x.avatar_url])));
+      setRewardData(links);
+      setComments(commentRows.data || []);
+      setNames(profiles.names);
+      setPhotos(profiles.photos);
     }
     setLoading(false);
   }, [userId]);
@@ -165,13 +158,13 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
       setError("Suppression impossible : " + deleteError.message);
       return;
     }
-    if (projet.image_path) await supabase.storage.from("projets").remove([projet.image_path]);
+    if (projet.image_path) await removeProjectImage(projet.image_path);
     load();
   }
 
   const poleLabel = (poleId) => {
     const cle = poles.find((p) => p.id === poleId)?.cle;
-    return SERVICES.find((s) => s.id === cle)?.label;
+    return POLES.find((s) => s.id === cle)?.label;
   };
   const countOf = (id) => comments.filter((c) => c.projet_id === id).length;
   const rewards = computeRewards({ projets, sousMissions, ...rewardData })[userId] || NO_REWARDS;
@@ -188,7 +181,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
         <div>
           <h2>{profileName}</h2>
           <p>
-            {projets.length} projet{projets.length > 1 ? "s" : ""} publié{projets.length > 1 ? "s" : ""}
+            {plural(projets.length, "projet")} publié{projets.length > 1 ? "s" : ""}
           </p>
         </div>
       </header>
@@ -221,7 +214,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
                     {poleLabel(projet.pole_id) && <span className="pole-badge">{poleLabel(projet.pole_id)}</span>}
                     <h3>{projet.nom_affaire}{rewards.doneIds.includes(projet.id) && <span title="Médaille gagnée"> 🏅</span>}</h3>
                     <p className="my-project-meta">
-                      Publié le {dateFormat.format(new Date(projet.cree_le))} · {countOf(projet.id)} commentaire{countOf(projet.id) > 1 ? "s" : ""}
+                      Publié le {dateFormat.format(new Date(projet.cree_le))} · {plural(countOf(projet.id), "commentaire")}
                     </p>
                     {projet.description && <p className="project-description">{projet.description}</p>}
                     {progressId === projet.id ? (
@@ -233,7 +226,7 @@ export default function MyProfile({ session, profileName, avatarUrl, allowedPole
                         <ProgressDonut value={progress} size={64} />
                         <span>
                           {missions.length
-                            ? `${missions.length} sous-mission${missions.length > 1 ? "s" : ""}`
+                            ? plural(missions.length, "sous-mission")
                             : "Avancement global"}
                         </span>
                       </div>

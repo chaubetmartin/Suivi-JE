@@ -1,6 +1,4 @@
-export function initials(text) {
-  return (text || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
-}
+import { initials } from "../lib/format";
 
 // Pastille d'un membre : sa photo (reprise de Slack) si elle existe, sinon ses initiales.
 export default function Avatar({ name, url, size = "" }) {

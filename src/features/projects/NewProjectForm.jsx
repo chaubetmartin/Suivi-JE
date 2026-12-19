@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../supabase";
-import { SERVICES } from "../services";
+import { supabase } from "../../lib/supabase";
+import { toggleInList } from "../../lib/format";
+import { isMissingTable, removeProjectImage, uploadProjectImage } from "../../lib/supabaseHelpers";
+import { POLES } from "../../data/poles";
 import SimilarProjects from "./SimilarProjects";
 
 export default function NewProjectForm({ userId, poleIds, onPublished }) {
@@ -32,14 +34,13 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
     setError("");
     let imagePath = null;
     if (image) {
-      const safeName = image.name.replace(/[^\w.-]/g, "_");
-      imagePath = `${userId}/${Date.now()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage.from("projets").upload(imagePath, image);
-      if (uploadError) {
-        setError("Envoi de l'image impossible : " + uploadError.message);
+      const upload = await uploadProjectImage(userId, image);
+      if (upload.error) {
+        setError("Envoi de l'image impossible : " + upload.error.message);
         setBusy(false);
         return;
       }
+      imagePath = upload.path;
     }
     // Le premier pôle coché est le pôle principal ; les autres vont dans projet_poles.
     const [mainId, ...otherIds] = serviceIds;
@@ -63,7 +64,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
     }
     setBusy(false);
     if (insertError) {
-      if (imagePath) await supabase.storage.from("projets").remove([imagePath]);
+      if (imagePath) await removeProjectImage(imagePath);
       setError(
         insertError.code === "42501"
           ? "Vous n'avez pas le droit de publier dans ce pôle."
@@ -74,12 +75,12 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
       return;
     }
     if (collabError && !extraError) {
-      setError(collabError.code === "42P01" || collabError.code === "PGRST205"
+      setError(isMissingTable(collabError)
         ? "Projet publié, mais sans les collaborateurs : lancez supabase/migrations/013_projet_collaborateurs.sql dans Supabase."
         : "Projet publié, mais les collaborateurs n'ont pas été enregistrés : " + collabError.message);
     }
     if (extraError) {
-      setError(extraError.code === "42P01" || extraError.code === "PGRST205"
+      setError(isMissingTable(extraError)
         ? "Projet publié dans le pôle principal seulement : lancez supabase/migrations/012_projet_plusieurs_poles.sql dans Supabase pour les autres pôles."
         : "Projet publié, mais pas dans tous les pôles : " + extraError.message);
     }
@@ -92,7 +93,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
     onPublished();
   }
 
-  const allowedServices = SERVICES.filter((service) => service.pole && poleIds[service.id] != null);
+  const allowedServices = POLES.filter((service) => service.pole && poleIds[service.id] != null);
 
   if (!allowedServices.length) {
     return (
@@ -117,8 +118,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
         {allowedServices.map((service) => (
           <label key={service.id} className="pole-choice">
             <input type="checkbox" checked={serviceIds.includes(service.id)}
-              onChange={() => setServiceIds((ids) =>
-                ids.includes(service.id) ? ids.filter((x) => x !== service.id) : [...ids, service.id])} />
+              onChange={() => setServiceIds((ids) => toggleInList(ids, service.id))} />
             {service.label}
           </label>
         ))}
@@ -130,8 +130,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
           {members.map((member) => (
             <label key={member.id} className="pole-choice">
               <input type="checkbox" checked={collabIds.includes(member.id)}
-                onChange={() => setCollabIds((ids) =>
-                  ids.includes(member.id) ? ids.filter((x) => x !== member.id) : [...ids, member.id])} />
+                onChange={() => setCollabIds((ids) => toggleInList(ids, member.id))} />
               {member.nom_prenom}
             </label>
           ))}

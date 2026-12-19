@@ -1,7 +1,7 @@
-// Liste des onglets du portail.
+// Liste des pôles du portail.
 // "id" sert de clé dans la table "poles", "key" préfixe les textes modifiables.
 // Les 7 pôles du portail. « Mon profil » n'est plus ici : c'est un onglet à part, personnel.
-export const SERVICES = [
+export const POLES = [
   { id: "panel-rh", key: "rh", label: "RH", pole: true, description: "Retrouvez ici les informations et ressources des ressources humaines." },
   { id: "panel-dsi", key: "dsi", label: "DSI", pole: true, description: "Retrouvez ici les informations et ressources de la direction des systèmes d’information." },
   { id: "panel-presidences", key: "presidences", label: "Présidence", pole: true, description: "Retrouvez ici les informations et ressources de la présidence." },

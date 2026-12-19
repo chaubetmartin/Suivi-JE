@@ -45,7 +45,7 @@ where cle in ('rh-titre', 'rh-description',
 -- 4) Désigner les administrateurs (change ou ajoute des adresses dans la liste) --
 insert into public.administrateurs (user_id)
 select id from auth.users
-where email in ('chaubetmart@orange.fr')
+where email in ('prenom.nom@exemple.fr') -- remplacer par l'adresse de l'administrateur
 on conflict do nothing;
 
 notify pgrst, 'reload schema';

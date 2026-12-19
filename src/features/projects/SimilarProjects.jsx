@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../supabase";
-import { findSimilar, linkRow, linkedIds, MIGRATION_HINT } from "../similar";
+import { supabase } from "../../lib/supabase";
+import { findSimilar, linkRow, linkedIds, MIGRATION_HINT } from "../../lib/similarProjects";
 import "./SimilarProjects.css";
 
 // Bloc « Projets similaires », autonome (charge lui-même ce dont il a besoin).

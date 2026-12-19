@@ -1,6 +1,5 @@
-import { MEDALS_PER_TROPHY } from "../trophies";
-
-const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
+import { MEDALS_PER_TROPHY } from "../../lib/rewards";
+import { plural } from "../../lib/format";
 
 // Petite ligne de récompenses sur les cartes : 🏆 trophées, 🏅 médailles, 🤝 équipe, 🌐 multi-pôles.
 export function RewardChips({ rewards }) {

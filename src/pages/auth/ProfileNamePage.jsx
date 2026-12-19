@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { supabase } from "../supabase";
+import { supabase } from "../../lib/supabase";
 
-export default function ProfileNameForm({ userId, onSaved }) {
+export default function ProfileNamePage({ userId, onSaved }) {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);

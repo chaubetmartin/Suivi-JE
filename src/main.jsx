@@ -2,7 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./App.css";
-import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import { ErrorBoundary } from "react-error-boundary";
+import ErrorScreen from "./ui/ErrorScreen.jsx";
 
 const root = createRoot(document.getElementById("root"));
 
@@ -23,7 +24,8 @@ import("./App.jsx")
   .then(({ default: App }) => {
     root.render(
       <StrictMode>
-        <ErrorBoundary>
+        <ErrorBoundary FallbackComponent={ErrorScreen}
+          onError={(error, info) => console.error("Erreur du portail :", error, info.componentStack)}>
           <App />
         </ErrorBoundary>
       </StrictMode>

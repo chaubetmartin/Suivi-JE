@@ -1,35 +1,32 @@
-import Avatar from "./Avatar";
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../supabase";
-import ProgressDonut from "./ProgressDonut";
-import { ProjectCard, imageUrl } from "./Projects";
-import { projectProgress } from "../progress";
-import { polesOfProject, groupCollaborators } from "../projectPoles";
-import { computeRewards } from "../trophies";
-import { contentOf } from "../poleContent";
-import { PosteRecap } from "./PostePicker";
+import { supabase } from "../../lib/supabase";
+import { projectProgress } from "../../lib/progress";
+import { polesOfProject, groupCollaborators } from "../../lib/projectPoles";
+import { computeRewards } from "../../lib/rewards";
+import { dateFormat, initials, plural, toggleInList } from "../../lib/format";
+import { fetchProfiles, fetchProjectLinks, imageUrl } from "../../lib/supabaseHelpers";
+import { contentOf } from "../../data/poleContent";
+import Avatar from "../../ui/Avatar";
+import ProgressDonut from "../../features/projects/ProgressDonut";
+import ProjectCard from "../../features/projects/ProjectCard";
+import PosteRecap from "./PosteRecap";
 
 // Code PostgreSQL renvoyé quand une colonne n'existe pas encore (script 001 pas encore exécuté).
 const UNDEFINED_COLUMN = "42703";
 
+// « 1712-rapport.pdf » -> « rapport.pdf »
 function displayName(path) {
   return path.split("/").pop().replace(/^\d+-/, "");
 }
 
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
-
-function initials(text) {
-  return text.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
-}
-
-export default function ServicePanel({ service, session, texts, saveText, canEdit = false, onChanged = () => {} }) {
+// Page d'un pôle : présentation, projets (filtrables par membre) et fichiers déposés.
+export default function PolePanel({ service, session, texts, saveText, canEdit = false }) {
   const [poleId, setPoleId] = useState(null);
   const [members, setMembers] = useState([]);
   const [projects, setProjects] = useState([]);
   const [names, setNames] = useState({});
   const [photos, setPhotos] = useState({});
   const [files, setFiles] = useState([]);
-  const [, setLegacyFiles] = useState(false);
   const [collaborators, setCollaborators] = useState({});
   const [rewardData, setRewardData] = useState({ projets: [], collabRows: [], extraRows: [], adhesionRows: [] });
   const [openProjectId, setOpenProjectId] = useState(null);
@@ -44,15 +41,13 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   const content = contentOf(service.id);
 
   const loadMembers = useCallback(async (id) => {
-    const [{ data: adhesions }, { data: profils }] = await Promise.all([
+    const [{ data: adhesions }, profiles] = await Promise.all([
       supabase.from("adhesions").select("user_id, cree_le").eq("pole_id", id).order("cree_le"),
-      supabase.from("profils").select("id, nom_prenom, avatar_url"),
+      fetchProfiles(),
     ]);
-    const nameById = Object.fromEntries((profils || []).map((p) => [p.id, p.nom_prenom || "Membre"]));
-    const list = (adhesions || []).map((a) => ({ userId: a.user_id, name: nameById[a.user_id] || "Membre" }));
-    setNames(nameById);
-    setPhotos(Object.fromEntries((profils || []).filter((p) => p.avatar_url).map((p) => [p.id, p.avatar_url])));
-    setMembers(list);
+    setNames(profiles.names);
+    setPhotos(profiles.photos);
+    setMembers((adhesions || []).map((a) => ({ userId: a.user_id, name: profiles.names[a.user_id] || "Membre" })));
   }, []);
 
   const loadPostes = useCallback(async () => {
@@ -71,7 +66,6 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
       .or(`pole_id.eq.${id},pole_id.is.null`)
       .order("modifie_le", { ascending: false });
     if (error?.code === UNDEFINED_COLUMN) {
-      setLegacyFiles(true);
       const fallback = await supabase.from("fichiers").select(columns)
         .order("modifie_le", { ascending: false });
       setFiles(fallback.data || []);
@@ -83,16 +77,12 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
 
   const loadProjects = useCallback(async (id) => {
     // Projets de ce pôle : pôle principal, pôles ajoutés, ou pôle d'un membre avec qui l'auteur a travaillé.
-    const [all, extra, collabs, adhesions] = await Promise.all([
-      supabase.from("projets").select("*"),
-      supabase.from("projet_poles").select("projet_id, pole_id"),
-      supabase.from("projet_collaborateurs").select("projet_id, user_id"),
-      supabase.from("adhesions").select("pole_id, user_id"),
-    ]);
-    setCollaborators(groupCollaborators(collabs.data || []));
-    setRewardData({ projets: all.data || [], collabRows: collabs.data || [], extraRows: extra.data || [], adhesionRows: adhesions.data || [] });
-    const list = (all.data || []).filter((projet) =>
-      polesOfProject(projet, extra.data || [], collabs.data || [], adhesions.data || []).has(id));
+    const [all, links] = await Promise.all([supabase.from("projets").select("*"), fetchProjectLinks()]);
+    const projets = all.data || [];
+    setCollaborators(groupCollaborators(links.collabRows));
+    setRewardData({ projets, ...links });
+    const list = projets.filter((projet) =>
+      polesOfProject(projet, links.extraRows, links.collabRows, links.adhesionRows).has(id));
     setProjects(list.sort((x, y) => y.cree_le.localeCompare(x.cree_le)));
   }, []);
 
@@ -103,9 +93,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
     setSousMissions(missions.data || []);
   }, []);
 
-  useEffect(() => {
-    loadComments();
-  }, [service.id, loadComments]);
+  useEffect(() => { loadComments(); }, [loadComments]);
 
   const reloadProjects = useCallback(() => {
     if (poleId) loadProjects(poleId);
@@ -163,8 +151,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
   // Fichiers déposés : ceux des membres choisis, ou de tout le monde par défaut.
   const shownFiles = pickedIds.length ? files.filter((f) => pickedIds.includes(f.id_utilisateur)) : files;
   const shownProjects = pickedIds.length ? projects.filter((p) => pickedIds.includes(p.auteur_id)) : projects;
-  const togglePicked = (id) =>
-    setPickedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  const togglePicked = (id) => setPickedIds((ids) => toggleInList(ids, id));
 
   return (
     <section className="content-card" aria-labelledby={`${service.id}-title`}>
@@ -227,7 +214,7 @@ export default function ServicePanel({ service, session, texts, saveText, canEdi
                       {projet.description && <em>{projet.description}</em>}
                       <span className="pole-card-foot">
                         {progress != null && <ProgressDonut value={progress} size={52} />}
-                        <span>{count} commentaire{count > 1 ? "s" : ""}</span>
+                        <span>{plural(count, "commentaire")}</span>
                       </span>
                     </span>
                   </button>
