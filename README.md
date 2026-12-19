@@ -55,7 +55,7 @@ Bibliothèques : `react`, `@supabase/supabase-js` (base et connexion), `motion` 
 
 ## Comment ça marche
 
-**Connexion.** `App.jsx` demande la session à Supabase. Sans session, `LoginPage` propose email + mot de passe, la connexion Slack ou « Mot de passe oublié ». Un lien d'invitation ou de réinitialisation ouvre `SetPasswordPage` avant le portail. Au premier accès, `PortalPage` reprend le nom et la photo Slack s'ils existent, sinon `ProfileNamePage` demande le nom.
+**Connexion.** `App.jsx` demande la session à Supabase. Sans session, `LoginPage` met en avant « Se connecter avec Slack » (adresse mail N7 Consulting, sans mot de passe) ; le mot de passe reste disponible derrière « Se connecter avec un mot de passe ». Un lien d'invitation ouvre `SetPasswordPage` qui n'impose aucun mot de passe (bouton « Accéder au portail ») ; un lien de réinitialisation demande un nouveau mot de passe. Au premier accès, `PortalPage` reprend le nom et la photo Slack s'ils existent, sinon `ProfileNamePage` demande le nom.
 
 **Portail.** `PortalPage` charge le profil, les droits (table `acces_poles`), le statut d'administrateur et les textes éditables, puis affiche trois sections : *Projet à la une* (`FeaturedProjectsPage`), *Tous les projets* (une page `PolePanel` par pôle, avec le nombre de membres et de projets) et *Mes stats* (`MyStatsPage`). Les administrateurs peuvent modifier les titres et textes directement à l'écran ; ils sont enregistrés dans la table `textes`.
 

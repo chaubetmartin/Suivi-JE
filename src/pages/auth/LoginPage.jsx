@@ -14,6 +14,8 @@ export default function LoginPage({ linkError }) {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState(linkError || "");
   const [error, setError] = useState(Boolean(linkError));
+  // Le mot de passe reste possible, mais caché : Slack est le chemin par défaut.
+  const [showPassword, setShowPassword] = useState(false);
 
   async function submitLogin(event) {
     event.preventDefault();
@@ -60,27 +62,36 @@ export default function LoginPage({ linkError }) {
 
   return (
     <main className="login-page">
-      <form className="login-card" onSubmit={submitLogin}>
+      <div className="login-card">
         <p className="login-brand">N7 Consulting</p>
         <h1>Portail interne</h1>
-        <p className="page-intro">Connectez-vous à votre espace.</p>
-        <label htmlFor="email">Adresse email</label>
-        <input id="email" type="email" required placeholder="nom@exemple.fr" autoComplete="email"
-          value={email} onChange={(e) => setEmail(e.target.value)} />
-        <label htmlFor="password">Mot de passe</label>
-        <input id="password" type="password" required placeholder="Votre mot de passe"
-          autoComplete="current-password"
-          value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit" className="primary-button">Se connecter</button>
-        <p className="login-separator">ou</p>
-        <button type="button" className="slack-button" onClick={loginWithSlack}>
+        <p className="page-intro">Connectez-vous avec votre adresse mail N7 Consulting, sans mot de passe à retenir.</p>
+        <button type="button" className="primary-button slack-main" onClick={loginWithSlack}>
           Se connecter avec Slack
         </button>
-        <button type="button" className="text-button" onClick={forgotPassword}>
-          Mot de passe oublié ?
-        </button>
+        <p className="login-hint">Utilisez le compte Slack associé à votre adresse mail N7 Consulting.</p>
+        {!showPassword ? (
+          <button type="button" className="text-button" onClick={() => setShowPassword(true)}>
+            Se connecter avec un mot de passe
+          </button>
+        ) : (
+          <form onSubmit={submitLogin}>
+            <p className="login-separator">ou avec un mot de passe</p>
+            <label htmlFor="email">Adresse email</label>
+            <input id="email" type="email" required placeholder="nom@exemple.fr" autoComplete="email"
+              value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label htmlFor="password">Mot de passe</label>
+            <input id="password" type="password" required placeholder="Votre mot de passe"
+              autoComplete="current-password"
+              value={password} onChange={(e) => setPassword(e.target.value)} />
+            <button type="submit" className="slack-button">Se connecter</button>
+            <button type="button" className="text-button" onClick={forgotPassword}>
+              Mot de passe oublié ?
+            </button>
+          </form>
+        )}
         {message && <p className={error ? "message erreur" : "message ok"} role="status">{message}</p>}
-      </form>
+      </div>
     </main>
   );
 }

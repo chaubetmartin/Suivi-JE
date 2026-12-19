@@ -607,3 +607,7 @@ input[type="file"] { color: var(--text-soft); }
 /* Croix de suppression d'une carte projet : en haut à droite */
 .my-project-body { position: relative; }
 .my-project-body > .my-project-actions .x-btn { position: absolute; top: .6rem; right: .6rem; margin: 0; }
+
+/* Connexion : Slack mis en avant */
+.slack-main { width: 100%; margin-top: 1rem; padding: .8rem 1rem; font-size: 1.05rem; }
+.login-hint { margin: .6rem 0 0; text-align: center; font-size: .85rem; color: var(--text-soft); }
