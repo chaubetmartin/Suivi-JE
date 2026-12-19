@@ -163,10 +163,17 @@ export default function PolePanel({ service, session, texts, saveText, canEdit =
         onBlur={(e) => saveText(`${service.key}-description`, e.currentTarget.textContent)}>
         {texts[`${service.key}-description`] || service.description}
       </p>
-      {content.presentation.length > 0 && (
-        <div className="pole-presentation">
-          {content.presentation.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        </div>
+      {content.presentation && (
+        <details className="pole-presentation" open>
+          <summary>À quoi sert le pôle {service.label} ?</summary>
+          <p>{content.presentation.resume}</p>
+          {content.presentation.sections.map((section) => (
+            <div key={section.titre}>
+              <h5>{section.titre}</h5>
+              <ul>{section.points.map((point) => <li key={point}>{point}</li>)}</ul>
+            </div>
+          ))}
+        </details>
       )}
 
       <div className="pole-projects">

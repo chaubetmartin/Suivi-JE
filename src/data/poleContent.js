@@ -1,13 +1,13 @@
-// Contenu éditorial des pôles, tiré des fiches de poste (mandat 2026/2027).
+// Contenu éditorial des pôles, tiré des fiches de poste (mandat 2026/2027) et des formations.
 // Clé = id du service (voir poles.js).
-//   presentation : texte affiché en tout premier quand on ouvre le pôle (liste de paragraphes).
-//                  Vide : la description habituelle du pôle reste affichée.
+//   presentation : but du pôle, affiché en premier dans un bloc repliable (petite flèche) :
+//                  { resume: "…", sections: [{ titre, points: ["…"] }] }, ou null (rien d'ajouté).
 //   postes       : [{ id, label, resume: [paragraphes], objectifs: [...], missions, disponibilite }]
 //   missions     : liste de textes, de { t, sous: [textes] } ou de { titre, missions: [...] }
 // L'id d'un poste est enregistré en base : ne pas le changer une fois publié.
 export const POLE_CONTENT = {
   "panel-commercial": {
-    "presentation": [],
+    "presentation": null,
     "postes": [
       {
         "id": "directeur-technique",
@@ -244,7 +244,20 @@ export const POLE_CONTENT = {
     ]
   },
   "panel-dsi": {
-    "presentation": [],
+    "presentation": {
+      "resume": "Le pôle SI développe et maintient les outils informatiques de la J.E. pour faciliter le travail des administrateurs.",
+      "sections": [
+        {
+          "titre": "Les missions du pôle",
+          "points": [
+            "Développer des outils pour faciliter les tâches des administrateur·trice·s (site web, outils internes comme Capitole, automatisation des documents côté Activité Commerciale).",
+            "Assurer la sauvegarde du parc informatique : drive de la J.E. et documents importants, à intervalle de temps régulier.",
+            "Assurer le bon fonctionnement et la sécurité des outils : stockage, adresses mail personnalisées, hébergement du site web, de GitLab et de Capitole.",
+            "En bonus : sensibiliser au phishing, organiser des événements tech."
+          ]
+        }
+      ]
+    },
     "postes": [
       {
         "id": "dsi",
@@ -274,7 +287,25 @@ export const POLE_CONTENT = {
     ]
   },
   "panel-marketing": {
-    "presentation": [],
+    "presentation": {
+      "resume": "Le marketing est l’analyse des besoins des consommateurs et l’ensemble des moyens d’action utilisés pour influencer leur comportement (et donc leurs ventes).",
+      "sections": [
+        {
+          "titre": "Composition du pôle",
+          "points": [
+            "Responsable Marketing : manage et pilote le pôle, construit une stratégie marketing et la fait évoluer, lance des projets et crée des plans d’actions, met à jour les outils de planification et de suivi en communication.",
+            "Chargé·e Design et Marketing : réalise tout type de contenu marketing, fait rayonner N7 Consulting et le mouvement via les réseaux sociaux, fait de la veille, travaille avec l’Activité Commerciale, réalise des visuels pour les prix."
+          ]
+        },
+        {
+          "titre": "Deux approches",
+          "points": [
+            "Marketing entrant (inbound) : faire venir à soi le client (SEO, GEO, création de contenu, tunnel de vente).",
+            "Marketing sortant (outbound) : aller chercher le client (SEA, appels téléphoniques, plaquettes commerciales)."
+          ]
+        }
+      ]
+    },
     "postes": [
       {
         "id": "charge-design",
@@ -478,7 +509,32 @@ export const POLE_CONTENT = {
     ]
   },
   "panel-presidences": {
-    "presentation": [],
+    "presentation": {
+      "resume": "Le·la Président·e est le responsable légal de la structure : il ou elle porte la stratégie, représente la Junior-Entreprise à l’extérieur et manage l’équipe.",
+      "sections": [
+        {
+          "titre": "Un rôle triple",
+          "points": [
+            "Stratégie : construire et suivre la stratégie triennale, analyser, gérer les risques, prendre les décisions.",
+            "Image externe : représenter la J.E. à l’extérieur, être le contact privilégié des parties prenantes, gérer les partenaires.",
+            "Équipe : manager une équipe de 18 personnes, gérer les situations de crise, gérer les projets."
+          ]
+        },
+        {
+          "titre": "À quoi sert la stratégie ?",
+          "points": [
+            "Définir une direction claire et structurer les actions pour atteindre un objectif.",
+            "Elle est pilotée avec la méthode OKR (objectifs et résultats clés)."
+          ]
+        },
+        {
+          "titre": "Notre raison d’être",
+          "points": [
+            "« Incarner l’innovation et l’engagement avec responsabilité pour concevoir des projets porteurs de sens à notre écosystème »."
+          ]
+        }
+      ]
+    },
     "postes": [
       {
         "id": "president",
@@ -508,7 +564,34 @@ export const POLE_CONTENT = {
     ]
   },
   "panel-qualite": {
-    "presentation": [],
+    "presentation": {
+      "resume": "Le pôle Qualité fait fonctionner le système de management par la qualité (SMQ) : l’ensemble des actions mises en place pour améliorer le fonctionnement de la structure.",
+      "sections": [
+        {
+          "titre": "Les rôles du pôle",
+          "points": [
+            "Chargé·e Qualité : corrige les documents d’étude, assure le respect du cadre déontologique de chaque étude, référent·e sur le cadre légal.",
+            "Responsable Qualité : analyse la performance et les risques, prépare les audits, met à jour les processus, pilote la structure via le SMQ, vérifie les pièces comptables. Membre du bureau."
+          ]
+        },
+        {
+          "titre": "À quoi sert le SMQ ?",
+          "points": [
+            "Deux objectifs : l’amélioration continue et atteindre les objectifs fixés par la structure.",
+            "Identifier les forces et faiblesses, optimiser les tâches.",
+            "Garantir la pérennité des actions malgré le changement de mandat, pour une gestion saine de la structure."
+          ]
+        },
+        {
+          "titre": "Les 7 processus de N7 Consulting",
+          "points": [
+            "Processus métier : Stratégie et pilotage, Commercial.",
+            "Processus support : RFP, Trésorerie, GRH, Gestion matérielle, Marketing.",
+            "Chaque processus a un pilote et des indicateurs, et les processus sont revus tous les 6 mois."
+          ]
+        }
+      ]
+    },
     "postes": [
       {
         "id": "charge-qualite",
@@ -587,7 +670,46 @@ export const POLE_CONTENT = {
     ]
   },
   "panel-rh": {
-    "presentation": [],
+    "presentation": {
+      "resume": "Le pôle RH s’occupe des personnes de la structure : accompagner les membres, animer la vie interne, former, et tenir le cadre administratif et légal de l’association.",
+      "sections": [
+        {
+          "titre": "À quoi sert le pôle ?",
+          "points": [
+            "Intégration et accompagnement des nouveaux membres.",
+            "Cohésion d’équipe et organisation d’activités internes.",
+            "Communication interne et circulation de l’information.",
+            "Formation et développement des compétences des administrateurs et des intervenants.",
+            "Suivi des membres et identification de leurs besoins.",
+            "Motivation et engagement au sein de la J.E."
+          ]
+        },
+        {
+          "titre": "Le·la Secrétaire Général·e : cadre administratif et légal",
+          "points": [
+            "Assurer le suivi statutaire : tenir à jour et en règle les documents légaux (statuts, règlement intérieur, récépissé de préfecture, parution au Journal Officiel).",
+            "Organiser et animer les CA et les AG, rédiger les comptes rendus.",
+            "Tenir le classeur d’association et l’archivage des documents, dans le respect des durées de conservation."
+          ]
+        },
+        {
+          "titre": "Le·la Chargé·e RH : intervenants et recrutement",
+          "points": [
+            "Recrutement : cadre légal, formation, sélection finale.",
+            "Lien avec les administrateurs : sélection pour les projets, événements de cohésion.",
+            "Gestion du pool d’intervenants : utilisateurs actifs, conformité des dossiers.",
+            "Gestion des formations : formations techniques et aux soft skills."
+          ]
+        },
+        {
+          "titre": "Le cadre légal en bref",
+          "points": [
+            "La J.E. est une association loi 1901 à vocation économique et pédagogique : elle n’est pas l’employeur de ses intervenants (statut dérogatoire).",
+            "Toutes les règles du cadre légal visent à éviter la requalification en salariat : on parle de rétribution et d’intervenant, pas de salaire ni de consultant."
+          ]
+        }
+      ]
+    },
     "postes": [
       {
         "id": "charge-rh",
@@ -693,7 +815,34 @@ export const POLE_CONTENT = {
     ]
   },
   "panel-tresorerie": {
-    "presentation": [],
+    "presentation": {
+      "resume": "Le pôle Trésorerie veille à la stabilité financière de la J.E.",
+      "sections": [
+        {
+          "titre": "Les missions du pôle",
+          "points": [
+            "Éditer les factures et les bulletins de versement.",
+            "Suivre et effectuer les paiements.",
+            "Établir et suivre le budget prévisionnel.",
+            "Remplir les déclaratifs obligatoires en Junior.",
+            "Tenir la comptabilité avec l’expert-comptable (Rydge) et suivre les créances clients et les dettes fournisseurs."
+          ]
+        },
+        {
+          "titre": "Un double contrôle",
+          "points": [
+            "Deux acteurs distincts utilisant deux outils différents (le pôle Trésorerie et l’expert-comptable, avec le pôle Qualité) vérifient chaque document, pour prévenir les erreurs et la fraude."
+          ]
+        },
+        {
+          "titre": "Cadre légal",
+          "points": [
+            "La rétribution des étudiants est qualifiée d’honoraires (et non de salaires), comptés en Jour-Étude Homme (JEH).",
+            "Les Juniors doivent disposer d’un numéro de TVA intracommunautaire, le mentionner sur leurs factures, et déclarer, collecter et régler la TVA."
+          ]
+        }
+      ]
+    },
     "postes": [
       {
         "id": "tresorier",
@@ -753,5 +902,5 @@ export const POLE_CONTENT = {
 };
 
 export function contentOf(serviceId) {
-  return POLE_CONTENT[serviceId] || { presentation: [], postes: [] };
+  return POLE_CONTENT[serviceId] || { presentation: null, postes: [] };
 }
