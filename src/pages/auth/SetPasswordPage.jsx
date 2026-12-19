@@ -6,6 +6,9 @@ export default function SetPasswordPage({ isInvite, onDone }) {
   const [confirm, setConfirm] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  // Invitation : pas de mot de passe obligatoire, il suffit de continuer ;
+  // la prochaine fois, « Se connecter avec Slack » retrouve le compte par son adresse mail.
+  const [wantPassword, setWantPassword] = useState(!isInvite);
 
   async function savePassword(event) {
     event.preventDefault();
@@ -23,6 +26,32 @@ export default function SetPasswordPage({ isInvite, onDone }) {
     }
     window.history.replaceState(null, "", window.location.pathname);
     onDone();
+  }
+
+  function continueWithoutPassword() {
+    window.history.replaceState(null, "", window.location.pathname);
+    onDone();
+  }
+
+  if (!wantPassword) {
+    return (
+      <main className="login-page">
+        <div className="login-card">
+          <p className="login-brand">N7 Consulting</p>
+          <h1>Bienvenue !</h1>
+          <p className="page-intro">
+            Votre compte est activé. Aucun mot de passe à créer : les prochaines fois, cliquez sur
+            « Se connecter avec Slack » avec votre adresse mail N7 Consulting.
+          </p>
+          <button type="button" className="primary-button slack-main" onClick={continueWithoutPassword}>
+            Accéder au portail
+          </button>
+          <button type="button" className="text-button" onClick={() => setWantPassword(true)}>
+            Je préfère aussi créer un mot de passe
+          </button>
+        </div>
+      </main>
+    );
   }
 
   return (
