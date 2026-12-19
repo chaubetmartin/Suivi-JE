@@ -305,7 +305,7 @@ h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
   display: grid; place-items: center; color: #fff; font-size: 2.2rem; font-weight: 700;
   background: linear-gradient(135deg, var(--navy), var(--blue) 60%, var(--blue-light));
 }
-.my-project-body { padding: 1rem 1.25rem; }
+.my-project-body { padding: 1rem 3rem 1rem 1.25rem; }
 .my-project-body h3 { margin: .4rem 0 .25rem; font-size: 1.2rem; }
 .my-project-meta { margin: 0 0 .5rem; color: #7a869c; font-size: .85rem; }
 .my-project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .75rem; }
@@ -569,8 +569,13 @@ input[type="file"] { color: var(--text-soft); }
 .rewards-next { margin: .75rem 0 0; font-size: .85rem; opacity: .85; }
 
 /* Petite croix de suppression */
-.x-btn { margin-left: auto; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 50%; background: none; color: #ff8a7a; font-size: 1.3rem; line-height: 1; cursor: pointer; flex: none; }
-.x-btn:hover:not(:disabled) { background: rgba(255, 138, 122, .15); }
+.x-btn, .pole-projects li button.x-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 1.6rem; min-width: 1.6rem; height: 1.6rem; margin: 0 0 0 auto; padding: 0;
+  border: 0; border-radius: 50%; background: var(--yellow); color: var(--black, #000);
+  box-shadow: none; text-align: center; font-size: 1.1rem; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.x-btn:hover:not(:disabled), .pole-projects li button.x-btn:hover:not(:disabled) { background: var(--yellow-dark); box-shadow: none; transform: scale(1.1); }
 .x-btn:disabled { opacity: .5; cursor: default; }
 .mission-head .x-btn { margin-left: 0; }
 
@@ -598,3 +603,7 @@ input[type="file"] { color: var(--text-soft); }
 .content-card .poste-recap p, .poste-recap li, .poste-recap em { color: var(--text); }
 .poste-recap-item p { margin: .2rem 0; }
 .poste-recap-item ul { margin: .3rem 0 .6rem 1.2rem; }
+
+/* Croix de suppression d'une carte projet : en haut à droite */
+.my-project-body { position: relative; }
+.my-project-body > .my-project-actions .x-btn { position: absolute; top: .6rem; right: .6rem; margin: 0; }
