@@ -1,20 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../supabase";
-import { SERVICES } from "../services";
-import { polesOfProject } from "../projectPoles";
-import ProfileNameForm from "./ProfileNameForm";
-import MyProfile from "./MyProfile";
-import Projects from "./Projects";
-import ServicePanel from "./ServicePanel";
+import { supabase } from "../../lib/supabase";
+import { POLES } from "../../data/poles";
+import { polesOfProject } from "../../lib/projectPoles";
+import { plural } from "../../lib/format";
+import ProfileNamePage from "../auth/ProfileNamePage";
+import FeaturedProjectsPage from "../../features/projects/FeaturedProjectsPage";
+import MyStatsPage from "./MyStatsPage";
+import PolePanel from "./PolePanel";
 
-export default function Portal({ session, onLogout }) {
+export default function PortalPage({ session, onLogout }) {
   const userId = session.user.id;
   const [view, setView] = useState("projets");
   const [focusProjectId, setFocusProjectId] = useState(null);
   const [allowedPoleIds, setAllowedPoleIds] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [counts, setCounts] = useState({});
-  const [activeService, setActiveService] = useState(SERVICES[0].id);
+  const [activeService, setActiveService] = useState(POLES[0].id);
   const [profileName, setProfileName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [texts, setTexts] = useState({});
@@ -51,7 +52,7 @@ export default function Portal({ session, onLogout }) {
       const [{ data: profile }, { error: polesError }, { data: rows, error: textsError }, access, admin] = await Promise.all([
         supabase.from("profils").select("nom_prenom, avatar_url").eq("id", userId).maybeSingle(),
         supabase.from("poles").upsert(
-          SERVICES.map((s) => ({ cle: s.id, nom: s.label })),
+          POLES.map((s) => ({ cle: s.id, nom: s.label })),
           { onConflict: "cle", ignoreDuplicates: true }
         ),
         supabase.from("textes").select("cle, contenu"),
@@ -84,6 +85,8 @@ export default function Portal({ session, onLogout }) {
     }
     initialize();
     return () => { alive = false; };
+    // session.user.user_metadata ne sert qu'à la première connexion : volontairement hors des dépendances.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, refreshCounts]);
 
   async function saveText(key, value) {
@@ -99,7 +102,7 @@ export default function Portal({ session, onLogout }) {
   }
 
   if (loading) return <p className="loading">Chargement du portail…</p>;
-  if (!profileName) return <ProfileNameForm userId={userId} onSaved={setProfileName} />;
+  if (!profileName) return <ProfileNamePage userId={userId} onSaved={setProfileName} />;
 
   const titleKey = "accueil-titre";
   const introKey = "accueil-introduction";
@@ -132,14 +135,13 @@ export default function Portal({ session, onLogout }) {
             onClick={() => setView("profil")}>Mes stats</button>
         </nav>
         {view === "projets" ? (
-          <Projects key={focusProjectId || "all"} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
+          <FeaturedProjectsPage key={focusProjectId || "all"} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
         ) : view === "profil" ? (
-          <MyProfile session={session} profileName={profileName} avatarUrl={avatarUrl} allowedPoleIds={allowedPoleIds}
-            />
+          <MyStatsPage session={session} profileName={profileName} avatarUrl={avatarUrl} allowedPoleIds={allowedPoleIds} />
         ) : (
           <div className="services-layout">
             <div className="tabs" role="tablist" aria-label="Tous les projets" aria-orientation="vertical">
-              {SERVICES.map((service) => {
+              {POLES.map((service) => {
                 const count = counts[service.id] || { membres: 0, projets: 0 };
                 return (
                   <button key={service.id} className="tab" role="tab"
@@ -147,15 +149,15 @@ export default function Portal({ session, onLogout }) {
                     onClick={() => setActiveService(service.id)}>
                     <span className="tab-label">{texts[`${service.key}-titre`] || service.label}</span>
                     <span className="tab-counts">
-                      {count.membres} membre{count.membres > 1 ? "s" : ""} · {count.projets} projet{count.projets > 1 ? "s" : ""}
+                      {plural(count.membres, "membre")} · {plural(count.projets, "projet")}
                     </span>
                   </button>
                 );
               })}
             </div>
-            {SERVICES.filter((s) => s.id === activeService).map((service) => (
-              <ServicePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText}
-                canEdit={isAdmin} onChanged={refreshCounts} />
+            {POLES.filter((s) => s.id === activeService).map((service) => (
+              <PolePanel key={service.id} service={service} session={session} texts={texts} saveText={saveText}
+                canEdit={isAdmin} />
             ))}
           </div>
         )}

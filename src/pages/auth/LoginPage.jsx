@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { supabase } from "../supabase";
+import { supabase } from "../../lib/supabase";
 
 const NETWORK_ERROR =
   "Impossible de joindre le serveur Supabase. Vérifiez votre connexion et que le projet Supabase n'est pas en pause, puis réessayez.";
@@ -9,7 +9,7 @@ function readableError(error) {
   return /failed to fetch|networkerror|load failed/i.test(error?.message || "") ? NETWORK_ERROR : error?.message;
 }
 
-export default function Login({ linkError }) {
+export default function LoginPage({ linkError }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState(linkError || "");

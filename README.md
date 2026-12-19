@@ -1,40 +1,85 @@
 # N7 Consulting · Portail interne
 
-Portail interne de la Junior-Entreprise N7 Consulting : chaque membre se rattache à ses services (pôles) et y dépose ses fichiers. Le site est codé en React (Vite) et utilise Supabase pour la connexion, la base de données et le stockage des fichiers.
+Portail web de la Junior-Entreprise N7 Consulting. Les membres s'y connectent, publient leurs projets dans un ou plusieurs pôles, suivent leur avancement (camembert, sous-missions), se commentent, gagnent des médailles et déposent des fichiers. Un rappel Slack leur demande régulièrement de mettre leur avancement à jour.
 
-## Lancer le site en local
+Le site est une application **React 19 + Vite** (pur front-end, sans serveur à nous) qui parle directement à **Supabase** (connexion, base de données PostgreSQL, stockage d'images et de fichiers). Il est publié automatiquement sur GitHub Pages : <https://chaubetmartin.github.io/Suivi-JE/>.
+
+## Démarrer
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # version de production dans dist/
-npm run lint
+npm run dev       # site local sur http://localhost:5173
+npm run build     # version de production dans dist/
+npm run lint      # vérification du code (oxlint)
 ```
 
-Le fichier `.env` doit contenir `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`.
+Le fichier `.env` contient `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`. Ce sont l'adresse du projet et sa clé **publique** (« publishable ») : elle est faite pour être visible dans le navigateur, la protection des données repose sur les règles d'accès (RLS) définies dans `supabase/migrations/`. Aucune clé secrète ne doit jamais être écrite dans le dépôt : celles de Slack et de Supabase (`service_role`) sont dans les secrets Supabase et GitHub.
 
 ## Organisation du code
 
-- `src/App.jsx` : choisit l'écran (connexion, mot de passe, portail).
-- `src/services.js` : liste des services affichés.
-- `src/components/` : un fichier par écran ou bloc (`Login`, `SetPassword`, `ProfileNameForm`, `Portal`, `ServicePanel`).
-- `supabase/migrations/` : scripts SQL à exécuter dans Supabase.
+```
+src/
+  main.jsx                 point d'entrée (+ erreurs de démarrage)
+  App.jsx                  choisit l'écran affiché
+  lib/                     logique sans affichage
+    supabase.js              client Supabase + lecture du lien d'invitation
+    supabaseHelpers.js       chargements partagés, images, erreurs
+    progress.js              calcul de l'avancement d'un projet
+    projectPoles.js          dans quels pôles apparaît un projet
+    rewards.js               médailles et trophées (calculés, jamais stockés)
+    similarProjects.js       recherche de projets proches
+    format.js                dates, initiales, pluriels
+  data/
+    poles.js                 la liste des pôles du portail
+    poleContent.js           textes et fiches de poste de chaque pôle
+  pages/
+    auth/                    LoginPage, SetPasswordPage, ProfileNamePage
+    portal/                  PortalPage (cadre + onglets), PolePanel (un pôle),
+                             MyStatsPage (mes projets), PosteRecap
+  features/projects/       tout ce qui concerne un projet
+    FeaturedProjectsPage     carrousels « en cours » / « terminés »
+    ProjectCard, Comments, NewProjectForm, AddProjectButton,
+    ProgressDonut, ProgressEditor, SimilarProjects,
+    RewardsDisplay
+  ui/                      briques réutilisables : Avatar, Modal,
+                           Coverflow, EmojiPicker, ErrorScreen
+  App.css, index.css       styles du site
+supabase/
+  migrations/              scripts SQL numérotés, à lancer dans l'ordre
+  functions/               fonctions Slack (Deno)
+.github/workflows/         déploiement du site, des fonctions, rappel Slack
+docs/                      guides (postes, Slack)
+```
 
-## Supabase
+Bibliothèques : `react`, `@supabase/supabase-js` (base et connexion), `motion` (animation du carrousel), `react-error-boundary` (écran d'erreur à la place d'une page blanche).
 
-Tables utilisées : `profils`, `poles`, `adhesions`, `fichiers`, `textes`, et le bucket de stockage `documents`.
+## Comment ça marche
 
-Dans Authentication > URL Configuration, l'adresse du site doit figurer dans « Redirect URLs » pour que les liens d'invitation et de mot de passe oublié reviennent bien sur le portail.
+**Connexion.** `App.jsx` demande la session à Supabase. Sans session, `LoginPage` propose email + mot de passe, la connexion Slack ou « Mot de passe oublié ». Un lien d'invitation ou de réinitialisation ouvre `SetPasswordPage` avant le portail. Au premier accès, `PortalPage` reprend le nom et la photo Slack s'ils existent, sinon `ProfileNamePage` demande le nom.
 
-Rappel d'avancement par Slack : voir `docs/slack-avancement.md`.
+**Portail.** `PortalPage` charge le profil, les droits (table `acces_poles`), le statut d'administrateur et les textes éditables, puis affiche trois sections : *Projet à la une* (`FeaturedProjectsPage`), *Tous les projets* (une page `PolePanel` par pôle, avec le nombre de membres et de projets) et *Mes stats* (`MyStatsPage`). Les administrateurs peuvent modifier les titres et textes directement à l'écran ; ils sont enregistrés dans la table `textes`.
 
-## À faire
+**Projets.** Un projet a un pôle principal, éventuellement d'autres pôles (`projet_poles`) et des collaborateurs (`projet_collaborateurs`) : il apparaît alors aussi dans leurs pôles. Son avancement est la moyenne de ses sous-missions (`projet_sous_missions`), ou une valeur globale s'il n'en a pas. À 100 % il passe dans le carrousel « terminés ». Seul l'auteur peut modifier ou supprimer son projet ; tout le monde peut commenter. Un bloc « Projets similaires » (recherche plein texte Postgres, `015`) propose d'associer des projets proches.
 
-1. ~~Réparer la fonction de mot de passe oublié~~
-2. ~~Vérifier la fonction de nouvel utilisateur~~
-3. ~~Checker le fonctionnement du nom-prénom~~
-4. Mettre une structure type VS Code pour l'enregistrement de dossiers et fichiers
-5. Pouvoir mettre des dossiers en projet avec pourcentage et case à cocher (projets par pôle + commentaires faits, pourcentage à brancher)
-6. Choisir les permissions de chaque membre (accès par pôle : table acces_poles, script 006 ; chacun modifie ses projets depuis « Mon profil », script 008 ; avancement par sous-missions et camembert, script 009) ; titres modifiables par les administrateurs seulement (table administrateurs, script 010)
-7. Système de publication de fin de projet et réponses
-8. À la une !
+**Récompenses.** `lib/rewards.js` calcule à la volée : 1 médaille par projet terminé, 1 trophée toutes les 5 médailles, plus des médailles « équipe » et « multi-pôles ». Rien n'est stocké.
+
+**Postes.** Les administrateurs attribuent un poste à un membre avec la fonction SQL `attribuer_poste` (voir `docs/attribuer-postes.md`). La fiche du poste, écrite dans `data/poleContent.js`, s'affiche quand on clique sur le membre dans son pôle.
+
+**Slack.** Le workflow `rappel-slack.yml` appelle chaque lundi et jeudi la fonction `slack-rappel`, qui envoie un message privé aux membres ayant des projets non terminés. Ils règlent l'avancement depuis Slack : `slack-interactions` écrit dans les mêmes tables que le site. Mise en place : `docs/slack-avancement.md`.
+
+## Données (Supabase)
+
+Tables principales : `profils`, `poles`, `adhesions`, `acces_poles`, `administrateurs`, `membre_postes`, `projets`, `projet_poles`, `projet_collaborateurs`, `projet_sous_missions`, `projet_commentaires`, `projet_liens`, `fichiers`, `textes`. Stockage : buckets `documents` (fichiers, privé) et `projets` (images, public). Dans *Authentication > URL Configuration*, l'adresse du site doit figurer dans « Redirect URLs ».
+
+## Modifier le site
+
+| Je veux… | Je modifie… |
+| --- | --- |
+| ajouter ou renommer un pôle | `src/data/poles.js` (+ un script SQL pour la table `poles`) |
+| changer le texte d'un pôle ou une fiche de poste | `src/data/poleContent.js` |
+| changer la règle des médailles | `src/lib/rewards.js` |
+| changer le calcul de l'avancement | `src/lib/progress.js` |
+| changer les couleurs, la mise en page | `src/App.css` |
+| changer la base de données | un **nouveau** script `supabase/migrations/0NN_…sql` |
+
+Avant d'ouvrir une demande de fusion : `npm run build` et `npm run lint` doivent passer.

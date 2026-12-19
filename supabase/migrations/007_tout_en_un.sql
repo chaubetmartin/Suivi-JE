@@ -76,7 +76,7 @@ create policy "modifier son projet" on public.projets
 insert into public.acces_poles (user_id, pole_id)
 select u.id, p.id
 from auth.users u, public.poles p
-where u.email in ('chaubetmart@orange.fr')
+where u.email in ('prenom.nom@exemple.fr') -- remplacer par l'adresse de l'administrateur
   and p.cle in ('panel-rh', 'panel-dsi', 'panel-presidences',
                 'panel-qualite', 'panel-commercial', 'panel-marketing')
 on conflict do nothing;

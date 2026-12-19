@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { supabase } from "../supabase";
+import { supabase } from "../../lib/supabase";
 
-export default function SetPassword({ isInvite, onDone }) {
+export default function SetPasswordPage({ isInvite, onDone }) {
   const [newPassword, setNewPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [message, setMessage] = useState("");

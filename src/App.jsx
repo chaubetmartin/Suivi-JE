@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { authLink, supabase } from "./supabase";
-import Login from "./components/Login";
-import Portal from "./components/Portal";
-import SetPassword from "./components/SetPassword";
+import { authLink, supabase } from "./lib/supabase";
+import Login from "./pages/auth/LoginPage";
+import Portal from "./pages/portal/PortalPage";
+import SetPassword from "./pages/auth/SetPasswordPage";
 
 const LINK_ERRORS = {
   otp_expired: "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau avec « Mot de passe oublié ? ».",

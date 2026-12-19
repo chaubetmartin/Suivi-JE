@@ -15,7 +15,7 @@ function Mission({ mission }) {
   );
 }
 
-export function PosteRecap({ name, postes }) {
+export default function PosteRecap({ name, postes }) {
   if (!postes.length) return null;
   return (
     <div className="poste-recap">

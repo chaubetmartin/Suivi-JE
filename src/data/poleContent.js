@@ -1,5 +1,5 @@
 // Contenu éditorial des pôles, tiré des fiches de poste (mandat 2026/2027).
-// Clé = id du service (voir services.js).
+// Clé = id du service (voir poles.js).
 //   presentation : texte affiché en tout premier quand on ouvre le pôle (liste de paragraphes).
 //                  Vide : la description habituelle du pôle reste affichée.
 //   postes       : [{ id, label, resume: [paragraphes], objectifs: [...], missions, disponibilite }]

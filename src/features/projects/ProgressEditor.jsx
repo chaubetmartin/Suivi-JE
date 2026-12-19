@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { supabase } from "../supabase";
-import { projectProgress } from "../progress";
+import { supabase } from "../../lib/supabase";
+import { isMissingTable } from "../../lib/supabaseHelpers";
+import { projectProgress } from "../../lib/progress";
 import ProgressDonut from "./ProgressDonut";
 
 // Éditeur d'avancement (réservé à l'auteur) : sous-missions facultatives,
@@ -51,7 +52,7 @@ export default function ProgressEditor({ projet, sousMissions, onSaved, onCancel
 
   function fail(saveError) {
     setError(
-      saveError.code === "42P01" || saveError.code === "PGRST205"
+      isMissingTable(saveError)
         ? "La table des sous-missions n'existe pas encore : lancez supabase/migrations/009_sous_missions.sql dans Supabase."
         : "Enregistrement impossible : " + saveError.message
     );
