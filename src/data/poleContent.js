@@ -7,7 +7,41 @@
 // L'id d'un poste est enregistré en base : ne pas le changer une fois publié.
 export const POLE_CONTENT = {
   "panel-commercial": {
-    "presentation": null,
+    "presentation": {
+      "resume": "Acti’Co signifie Activité Commerciale. Le but du pôle est de trouver des entreprises qui ont un projet, de leur vendre une étude grâce à une proposition commerciale (PC), puis de suivre cette étude jusqu’à la livraison. C’est le plus gros pôle de la Junior-Entreprise, et il assure son chiffre d’affaires.",
+      "sections": [
+        {
+          "titre": "Du premier contact à la fin de l’étude",
+          "points": [
+            "Prospecter : appels téléphoniques, mailing ciblé, salons et événements, réponses aux appels d’offres.",
+            "Comprendre le besoin : premier rendez-vous avec le client, compte-rendu et vérification de la faisabilité.",
+            "Proposer : chiffrer l’étude, puis rédiger la méthodologie, le devis et la proposition commerciale.",
+            "Négocier et signer : défendre la proposition, relancer le client et préparer des documents contractuels irréprochables.",
+            "Suivre l’étude : choisir l’intervenant, faire un point chaque semaine, tenir le client informé et veiller aux délais.",
+            "Fidéliser : garder le lien avec les anciens clients pour leur proposer de nouvelles études."
+          ]
+        },
+        {
+          "titre": "Qui fait quoi ?",
+          "points": [
+            "Vice-Président·e : dirige le pôle, porte la stratégie commerciale et suit les clients fidèles.",
+            "Responsable du Développement Commercial : pilote la prospection et les négociations, et vise les objectifs de chiffre d’affaires.",
+            "Chargé·e de Développement Commercial : prépare les sessions de prospection, suit les contacts et répond aux appels d’offres.",
+            "Responsable Études : veille au bon déroulement des études, à leur cadre légal et à la satisfaction client.",
+            "Directeur Technique : vérifie la faisabilité technique, les chiffrages et les devis.",
+            "Chargé·e d’affaires : prospecte, rédige les propositions commerciales et suit ses études comme chef·fe de projet."
+          ]
+        },
+        {
+          "titre": "Avec qui le pôle travaille ?",
+          "points": [
+            "Marketing : offres, supports commerciaux et appels d’offres.",
+            "Qualité : audits et conformité des études.",
+            "DSI : outils numériques de l’activité commerciale."
+          ]
+        }
+      ]
+    },
     "postes": [
       {
         "id": "directeur-technique",
@@ -68,7 +102,7 @@ export const POLE_CONTENT = {
           "Rédiger la méthodologie, le devis et la proposition commerciale pour la négociation dans laquelle il est impliqué.",
           "S'assurer que le client et les consultants apportent leurs réponses sous 72h afin de maintenir le rythme du projet."
         ],
-        "disponibilite": "Le chargé d’affaires s’engage à assurer une disponibilité de 8 heures par semaine au minimum et à gérer en parallèle jusqu’à deux études ou phases de négociation. Certaines négociations requièrent une période d’auto-formation (MOOC, contact avec les alumnis ou les enseignants…), pour le chiffrage, ce qui peut faire monter le temps de façon exponentielle, surtout en début de mandat. Les études les plus complexes peuvent prendre plus de 5 heures à chiffrer. Curiosité dans votre domaine de spécialité Professionnalisme Eloquence Organisation et capacité d’anticipation Aisance à l’oral et à l’écoute ___________________________________________________________"
+        "disponibilite": "Le chargé d’affaires s’engage à assurer une disponibilité de 8 heures par semaine au minimum et à gérer en parallèle jusqu’à deux études ou phases de négociation. Certaines négociations requièrent une période d’auto-formation (MOOC, contact avec les alumnis ou les enseignants…), pour le chiffrage, ce qui peut faire monter le temps de façon exponentielle, surtout en début de mandat. Les études les plus complexes peuvent prendre plus de 5 heures à chiffrer."
       },
       {
         "id": "charge-developpement-commercial",
@@ -99,7 +133,7 @@ export const POLE_CONTENT = {
           "Gestion des chefs de projets du point de vue développement commercial (suivi de leur client, sessions d’appels, réponses aux appels d’offres..)",
           "Accompagner le Responsable du Développement Commercial dans la réalisation de sa stratégie"
         ],
-        "disponibilite": "Varie en fonction des périodes et des actions mises en place en temps réel. En moyenne, il est nécessaire d’accorder 1 à 2 heures quotidiennes à la Junior-Entreprise. Nécessité d’être au courant de l’activité du pôle quotidiennement. Écoute et éloquence Leadership Adaptabilité et professionnalisme Capacité à prendre des décisions Rigueur Persévérance _________________________________________________________________________________ Auteur : Yueshan Ren  – Chargé du Développement Commercial – Mandat 49 – 2026/2027"
+        "disponibilite": "Varie en fonction des périodes et des actions mises en place en temps réel. En moyenne, il est nécessaire d’accorder 1 à 2 heures quotidiennes à la Junior-Entreprise. Nécessité d’être au courant de l’activité du pôle quotidiennement."
       },
       {
         "id": "responsable-etudes",
@@ -195,47 +229,57 @@ export const POLE_CONTENT = {
           "Être co-responsable de l’organisation des événements et de la réalisation des prix."
         ],
         "missions": [
-          "Élaborer et réviser le plan de développement commercial annuel.",
-          "Construire la vision long terme des offres (marchés cibles, avantage compétitif).",
-          "Superviser avec le Directeur/Responsable Technique la structuration du CRM, pipeline et outils internes.",
-          "Prospection et closing des grands comptes.",
           {
-            "titre": "Gestion de la relation avec les clients fidèles stratégiques (Key-Account Management).",
+            "titre": "Mission stratégique",
             "missions": [
+              "Élaborer et réviser le plan de développement commercial annuel.",
+              "Construire la vision long terme des offres (marchés cibles, avantage compétitif).",
+              "Superviser avec le Directeur/Responsable Technique la structuration du CRM, pipeline et outils internes."
+            ]
+          },
+          {
+            "titre": "Mission opérationnelle",
+            "missions": [
+              "Prospection et closing des grands comptes.",
+              "Gestion de la relation avec les clients fidèles stratégiques (Key-Account Management)."
+            ]
+          },
+          {
+            "titre": "Au niveau de la structure",
+            "missions": [
+              "Piloter la stratégie commerciale et la réviser en fonction des tendances actuelles",
+              "Analyser les indicateurs afin de prioriser les actions et dénicher celles qui ont un impact fort sur la structure",
+              "Faire de la veille concurrentielle sur les entreprises et les autres Junior-Entreprises.",
+              "Faire de la veille technologique pour affiner et retravailler les offres de prestations.",
+              "Réfléchir à des optimisations digitales de l’activité commerciale avec le DSI, le DT et les Chargés d’Affaires",
+              "Entretenir des liens avec les professeurs pour se tenir informé des compétences des étudiants au sein de l’école.",
+              "Prospection et closing des grands comptes.",
+              "Gestion de la relation avec les clients fidèles stratégiques (Key-Account Management)."
+            ]
+          },
+          {
+            "titre": "Au niveau du bureau",
+            "missions": [
+              "Restituer la performance du pôle Activité Commerciale et du Marketing en faisant remonter l’information du Responsable Etude, du RDC et du Responsable marketing et du GRH Intervenant.",
+              "Partager les projets et actions à mettre en place et l’avancement de ces derniers sur le trimestre."
+            ]
+          },
+          {
+            "titre": "Au niveau du pôle",
+            "missions": [
+              "Mettre en place des réunions à minima sur chaque mois avec le pôle Activité Commerciale.",
+              "Travailler avec le RDC sur la stratégie commerciale.",
+              "Impliquer chacun des membres du pôle dans des projets à visée commerciale.",
+              "Manager le pôle activité commerciale par une grande diplomatie et une proximité avec tous les membres de son pôle.",
+              "Et en contact proche avec le Responsable Etude pour s’assurer de la qualité du suivi d’étude et des livrables.",
               {
-                "t": "au niveau de la structure",
+                "t": "Suivre des indicateurs de performances :",
                 "sous": [
-                  "Piloter la stratégie commerciale et la réviser en fonction des tendances actuelles",
-                  "Analyser les indicateurs afin de prioriser les actions et dénicher celles qui ont un impact fort sur la structure",
-                  "Faire de la veille concurrentielle sur les entreprises et les autres Junior-Entreprises.",
-                  "Faire de la veille technologique pour affiner et retravailler les offres de prestations.",
-                  "Réfléchir à des optimisations digitales de l’activité commerciale avec le DSI, le DT et les Chargés d’Affaires",
-                  "Entretenir des liens avec les professeurs pour se tenir informé des compétences des étudiants au sein de l’école.",
-                  "Prospection et closing des grands comptes.",
-                  "Gestion de la relation avec les clients fidèles stratégiques (Key-Account Management)."
-                ]
-              },
-              {
-                "t": "Au niveau du bureau",
-                "sous": [
-                  "Restituer la performance du pôle Activité Commerciale et du Marketing en faisant remonter l’information du Responsable Etude, du RDC et du Responsable marketing et du GRH Intervenant.",
-                  "Partager les projets et actions à mettre en place et l’avancement de ces derniers sur le trimestre."
-                ]
-              },
-              {
-                "t": "Au niveau du pôle",
-                "sous": [
-                  "Mettre en place des réunions à minima sur chaque mois avec le pôle Activité Commerciale.",
-                  "Travailler avec le RDC sur la stratégie commerciale.",
-                  "Impliquer chacun des membres du pôle dans des projets à visée commerciale.",
-                  "Manager le pôle activité commerciale par une grande diplomatie et une proximité avec tous les membres de son pôle.",
-                  "Et en contact proche avec le Responsable Etude pour s’assurer de la qualité du suivi d’étude et des livrables.",
-                  "Suivre des indicateurs de performances :",
                   "Management : satisfaction du pôle, engagement.",
-                  "Fidélisation : taux de rétention, upsell.",
-                  "Envoyer les documents en signature"
+                  "Fidélisation : taux de rétention, upsell."
                 ]
-              }
+              },
+              "Envoyer les documents en signature"
             ]
           }
         ],
@@ -504,7 +548,7 @@ export const POLE_CONTENT = {
             ]
           }
         ],
-        "disponibilite": "Charge de travail : 14h par semaine. Le poste de Responsable Marketing est caractérisé par la construction et le pilotage de la stratégie marketing, avec des rendez-vous fixes (réunion de pôle et KPI chaque semaine, KPI globaux chaque mois). En tant que garant·e de l'image de la Junior, iel doit avoir un regard sur tout contenu destiné aux différentes cibles et pouvoir donner son avis à tout moment. _________________________________________________________________________________ Auteur : Grégoire Cendré – Responsable Marketing – Mandat 49 – 2026/2027"
+        "disponibilite": "Charge de travail : 14h par semaine. Le poste de Responsable Marketing est caractérisé par la construction et le pilotage de la stratégie marketing, avec des rendez-vous fixes (réunion de pôle et KPI chaque semaine, KPI globaux chaque mois). En tant que garant·e de l'image de la Junior, iel doit avoir un regard sur tout contenu destiné aux différentes cibles et pouvoir donner son avis à tout moment."
       }
     ]
   },
