@@ -9,6 +9,8 @@ import { POLES } from "../../data/poles";
 import Avatar from "../../ui/Avatar";
 import Coverflow from "../../ui/Coverflow";
 import Modal from "../../ui/Modal";
+import MissionCard from "../missions/MissionCard";
+import useMissions from "../missions/useMissions";
 import AddProjectButton from "./AddProjectButton";
 import ProgressDonut from "./ProgressDonut";
 import ProjectCard from "./ProjectCard";
@@ -27,6 +29,7 @@ export default function FeaturedProjectsPage({ session, allowedPoleIds = [], ini
   const [rewardData, setRewardData] = useState({ collabRows: [], extraRows: [], adhesionRows: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const missionData = useMissions(userId);
 
   const load = useCallback(async () => {
     const [p, c, profiles, poleRows, missions, links] = await Promise.all([
@@ -75,14 +78,22 @@ export default function FeaturedProjectsPage({ session, allowedPoleIds = [], ini
   const poleLabels = Object.fromEntries(
     poles.map((pole) => [pole.id, POLES.find((service) => service.id === pole.cle)?.label])
   );
-  const progressOf = (projet) => projectProgress(projet, sousMissions.filter((m) => m.projet_id === projet.id));
+  const progressOf = (projet) => projet.mission
+    ? projet.mission.avancement
+    : projectProgress(projet, sousMissions.filter((m) => m.projet_id === projet.id));
+  // Une mission acceptée reste une mission, mais se range avec les projets : en cours ou terminée.
+  const missionItems = missionData.missions.filter((m) => m.statut !== "ouverte").map((m) => ({
+    id: "mission-" + m.id, mission: m, nom_affaire: m.titre, auteur_id: m.executant_id,
+    cree_le: m.accepte_le, image_path: null, pole_id: null,
+  }));
+  const allItems = [...projets, ...missionItems].sort((a, b) => new Date(b.cree_le) - new Date(a.cree_le));
   // « À la une » : les 10 derniers projets en cours et les 10 derniers terminés (les plus récents d'abord).
   // Les autres ne sont pas supprimés : ils restent dans les pôles (onglet « Tous les projets »).
-  const activeProjects = projets.filter((projet) => (progressOf(projet) ?? 0) < 100).slice(0, MAX_PER_CAROUSEL);
-  const doneProjects = projets.filter((projet) => progressOf(projet) === 100).slice(0, MAX_PER_CAROUSEL);
+  const activeProjects = allItems.filter((projet) => (progressOf(projet) ?? 0) < 100).slice(0, MAX_PER_CAROUSEL);
+  const doneProjects = allItems.filter((projet) => progressOf(projet) === 100).slice(0, MAX_PER_CAROUSEL);
   const indexIn = (list, id) => Math.max(0, list.findIndex((projet) => projet.id === id));
   const rewards = computeRewards({ projets, sousMissions, ...rewardData });
-  const opened = projets.find((projet) => projet.id === openId);
+  const opened = allItems.find((projet) => projet.id === openId);
 
   function published() {
     setSelectedActive(null);
@@ -96,7 +107,7 @@ export default function FeaturedProjectsPage({ session, allowedPoleIds = [], ini
       <>
         {cover
           ? <img src={cover} alt="" draggable={false} />
-          : <span className="slide-placeholder" aria-hidden="true">{initials(projet.nom_affaire)}</span>}
+          : <span className="slide-placeholder" aria-hidden="true">{projet.mission ? "🎯" : initials(projet.nom_affaire)}</span>}
         <span className="slide-author">
           <Avatar name={names[projet.auteur_id]} url={photos[projet.auteur_id]} />
         </span>
@@ -104,7 +115,7 @@ export default function FeaturedProjectsPage({ session, allowedPoleIds = [], ini
           <ProgressDonut value={progressOf(projet) ?? 0} size={50} />
         </span>
         <span className="slide-caption">
-          <strong>{projet.nom_affaire}</strong>
+          <strong>{projet.mission ? "🎯 Mission · " : ""}{projet.nom_affaire}</strong>
           <span>
             {names[projet.auteur_id] || "Membre"}
             {poleLabels[projet.pole_id] ? " · " + poleLabels[projet.pole_id] : ""}
@@ -149,11 +160,18 @@ export default function FeaturedProjectsPage({ session, allowedPoleIds = [], ini
       <AddProjectButton userId={userId} poleIds={publishPoleIds} onPublished={published} />
 
       {opened && (
-        <Modal onClose={() => setOpenId(null)} className="project-modal" label="Détail du projet">
+        <Modal onClose={() => setOpenId(null)} className="project-modal" label={opened.mission ? "Détail de la mission" : "Détail du projet"}>
+          {opened.mission ? (
+            <MissionCard mission={opened.mission} userId={userId}
+              names={missionData.people.names} photos={missionData.people.photos} targets={missionData.targetsOf(opened.mission.id)}
+              poleLabels={missionData.poleLabels} memberPoleIds={missionData.memberPoleIds} now={missionData.now}
+              suivis={missionData.suivisOf(opened.mission.id)} onChange={missionData.load} />
+          ) : (
           <ProjectCard projet={opened} rewards={rewards[opened.auteur_id]} poleLabel={poleLabels[opened.pole_id]} names={names} photos={photos} collaborators={collaborators[opened.id]} userId={userId}
             onChange={load}
             comments={comments.filter((c) => c.projet_id === opened.id)}
             sousMissions={sousMissions.filter((m) => m.projet_id === opened.id)} />
+          )}
         </Modal>
       )}
     </div>
