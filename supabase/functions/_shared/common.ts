@@ -198,15 +198,30 @@ export async function missionIntroBlocks(m: Mission, title: string, withAccept: 
   return blocks;
 }
 
-// Prévient tous les membres (sauf l'auteur) qu'une mission est proposée.
+// Membres ciblés par une mission : tout le monde, les membres des pôles visés ou les personnes choisies.
+async function recipientsOf(m: Mission) {
+  if (m.cible === "personnes") {
+    const { data } = await db.from("mission_personnes").select("user_id").eq("mission_id", m.id);
+    return new Set((data ?? []).map((r) => r.user_id as string));
+  }
+  if (m.cible === "poles") {
+    const { data: poles } = await db.from("mission_poles").select("pole_id").eq("mission_id", m.id);
+    const { data } = await db.from("adhesions").select("user_id").in("pole_id", (poles ?? []).map((r) => r.pole_id));
+    return new Set((data ?? []).map((r) => r.user_id as string));
+  }
+  return null; // tout le monde
+}
+
+// Prévient les membres ciblés (sauf l'auteur) qu'une mission est proposée.
 export async function notifyProposed(m: Mission) {
   const who = await nameOf(m.auteur_id);
   const blocks = await missionIntroBlocks(m, `🎯 Nouvelle mission proposée par ${who}`, true);
+  const targeted = await recipientsOf(m);
   const sent = { envoyes: 0, sans_slack: 0 };
   for (let page = 1; page <= 10; page++) {
     const { data } = await db.auth.admin.listUsers({ page, perPage: 1000 });
     for (const user of data?.users ?? []) {
-      if (user.id === m.auteur_id || !user.email) continue;
+      if (user.id === m.auteur_id || !user.email || (targeted && !targeted.has(user.id))) continue;
       const found = await slackGet("users.lookupByEmail", { email: user.email.toLowerCase() });
       if (!found.ok) { sent.sans_slack++; continue; }
       await slack("chat.postMessage", { channel: found.user.id, text: `Nouvelle mission : ${m.titre}`, blocks });

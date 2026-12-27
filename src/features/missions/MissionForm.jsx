@@ -73,7 +73,7 @@ export default function MissionForm({ userId, members, poleIds, onProposed }) {
   return (
     <form className="project-form content-card mission-form" onSubmit={submit}>
       <h2>Proposer une mission</h2>
-      <p className="page-intro">Une petite tâche à confier à un ou plusieurs membres. Tous les membres sont prévenus sur Slack.</p>
+      <p className="page-intro">Une petite tâche à confier à un ou plusieurs membres. Les membres ciblés sont prévenus sur Slack.</p>
 
       <label htmlFor="mission-titre">Titre</label>
       <input id="mission-titre" required maxLength="120" value={titre}
