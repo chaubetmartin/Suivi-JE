@@ -121,6 +121,8 @@ grant select on public.mission_suivis to authenticated;
 -- Les fonctions Slack (clé « service_role ») lisent et mettent à jour les missions.
 grant select, update on public.missions to service_role;
 grant select on public.mission_poles, public.mission_personnes to service_role;
+-- Le rappel Slack cherche les membres des pôles visés pour les prévenir.
+grant select on public.adhesions to service_role;
 grant select, update on public.mission_suivis to service_role;
 
 -- 3) Contrôles à la création --------------------------------------------------

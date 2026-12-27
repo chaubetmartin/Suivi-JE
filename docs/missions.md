@@ -22,7 +22,7 @@ Un membre peut **proposer une mission** (onglet *Missions* > « Proposer une mis
 - Rappels : le workflow `rappel-missions.yml` (chaque jour, 8 h UTC) relance l'exécutant s'il n'a pas donné de nouvelles depuis 2 jours (1 jour une fois la date limite passée), avec un menu d'avancement. Il prévient aussi l'auteur d'une mission sans preneur.
 
 ## Mise en place
-1. Lancer `020_missions.sql` puis `022_missions_adhesions_slack.sql` (un simple droit de lecture pour Slack) dans le SQL Editor.
+1. Lancer `supabase/migrations/020_missions.sql` dans le SQL Editor (après 019, avant 021).
 2. Déployer les fonctions (workflow « Déployer les fonctions Supabase » : il déploie maintenant `slack-missions`). Facultatif : secret `SITE_URL` pour le lien dans les messages Slack (par défaut `https://chaubetmartin.github.io/Suivi-JE/`).
 3. Les secrets `SUPABASE_FUNCTIONS_URL` et `RAPPEL_SECRET` du rappel d'avancement servent aussi au rappel des missions.
 

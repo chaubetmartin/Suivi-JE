@@ -11,7 +11,7 @@ create table if not exists public.activite (
   type      text not null check (char_length(type) between 1 and 40),
   auteur_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   projet_id uuid references public.projets (id) on delete cascade,
-  pole_id   uuid references public.poles (id) on delete set null,
+  pole_id   bigint references public.poles (id) on delete set null,
   donnees   jsonb not null default '{}'::jsonb,
   cree_le   timestamptz not null default now()
 );
