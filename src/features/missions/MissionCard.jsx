@@ -91,7 +91,7 @@ export default function MissionCard({ mission, userId, names, photos, targets, p
             )}
             {mission.statut === "terminee" && mission.termine_le && ` le ${fmt(mission.termine_le)}`}
           </p>
-          <div className="mission-bar" role="progressbar" aria-valuenow={mission.avancement} aria-valuemin="0" aria-valuemax="100">
+          <div className="mission-gauge" role="progressbar" aria-valuenow={mission.avancement} aria-valuemin="0" aria-valuemax="100">
             <span style={{ width: `${mission.avancement}%` }} />
             <small>{mission.avancement} %</small>
           </div>

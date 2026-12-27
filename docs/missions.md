@@ -10,6 +10,11 @@ Un membre peut **proposer une mission** (onglet *Missions* > « Proposer une mis
 - Celui qui accepte a le **temps annoncé** pour la finir et **donne des nouvelles** (curseur 0–100 % + mot) ; à 100 % elle est terminée. L'auteur reçoit chaque nouvelle sur Slack.
 - Les règles (qui peut accepter, qui peut donner des nouvelles) sont dans les fonctions SQL de `supabase/migrations/020_missions.sql`, pas seulement dans le site.
 
+## Où voir les missions
+- Onglet **Missions** : proposer, accepter, donner des nouvelles.
+- Une mission **acceptée** reste une mission (🎯) mais se range avec les projets dans « Projet à la une » : en cours avec les projets en cours, terminée avec les projets terminés.
+- Les récompenses de mission sont dans **Mes stats** (plus dans l'onglet Missions).
+
 ## Récompenses (`src/lib/missionRewards.js`, calculées, rien n'est stocké)
 - ⭐ selon la difficulté : simple 1, moyenne 2, difficile 4, expert 6, **+1** si terminée avant la date limite ;
 - 🏅 médaille de mission toutes les 10 ⭐ ;

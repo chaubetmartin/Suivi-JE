@@ -12,6 +12,8 @@ import Comments from "../../features/projects/Comments";
 import ProgressDonut from "../../features/projects/ProgressDonut";
 import ProgressEditor from "../../features/projects/ProgressEditor";
 import { RewardsPanel } from "../../features/projects/RewardsDisplay";
+import MissionRewardsPanel from "../../features/missions/MissionRewardsPanel";
+import { computeMissionRewards, NO_MISSION_REWARDS } from "../../lib/missionRewards";
 
 function ProjectEditor({ projet, userId, poles, allowedPoleIds, onSaved, onCancel }) {
   const currentService = POLES.find((s) => poles.find((p) => p.cle === s.id)?.id === projet.pole_id);
@@ -116,6 +118,7 @@ export default function MyStatsPage({ session, profileName, avatarUrl, allowedPo
   const [progressId, setProgressId] = useState(null);
   const [sousMissions, setSousMissions] = useState([]);
   const [rewardData, setRewardData] = useState({ collabRows: [], extraRows: [], adhesionRows: [] });
+  const [missionRows, setMissionRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -124,6 +127,8 @@ export default function MyStatsPage({ session, profileName, avatarUrl, allowedPo
       supabase.from("projets").select("*").eq("auteur_id", userId).order("cree_le", { ascending: false }),
       supabase.from("poles").select("id, cle"),
     ]);
+    // Avant la migration 020, la table des missions n'existe pas : on l'ignore.
+    supabase.from("missions").select("*").then(({ data }) => setMissionRows(data || []));
     setError(p.error ? "Chargement de vos projets impossible : " + p.error.message : "");
     const mine = p.data || [];
     setProjets(mine);
@@ -168,6 +173,7 @@ export default function MyStatsPage({ session, profileName, avatarUrl, allowedPo
   };
   const countOf = (id) => comments.filter((c) => c.projet_id === id).length;
   const rewards = computeRewards({ projets, sousMissions, ...rewardData })[userId] || NO_REWARDS;
+  const missionRewards = computeMissionRewards(missionRows)[userId] || NO_MISSION_REWARDS;
   const publishPoleIds = Object.fromEntries(
     poles.filter((p) => allowedPoleIds.includes(p.id)).map((p) => [p.cle, p.id])
   );
@@ -187,6 +193,7 @@ export default function MyStatsPage({ session, profileName, avatarUrl, allowedPo
       </header>
 
       <RewardsPanel rewards={rewards} />
+      <MissionRewardsPanel rewards={missionRewards} />
 
       {error && <p className="message erreur" role="status">{error}</p>}
       {loading && <p className="loading">Chargement de vos projets…</p>}
