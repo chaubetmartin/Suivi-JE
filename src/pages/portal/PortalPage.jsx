@@ -12,8 +12,9 @@ import PolePanel from "./PolePanel";
 
 export default function PortalPage({ session, onLogout }) {
   const userId = session.user.id;
-  const [view, setView] = useState("projets");
+  const [view, setView] = useState("actualite");
   const [focusProjectId, setFocusProjectId] = useState(null);
+  const [focusTick, setFocusTick] = useState(0); // permet de rouvrir un projet déjà ouvert puis fermé
   const [allowedPoleIds, setAllowedPoleIds] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [counts, setCounts] = useState({});
@@ -130,9 +131,7 @@ export default function PortalPage({ session, onLogout }) {
         {savingKey && <small className="saving">Enregistrement…</small>}
         <nav className="view-nav" aria-label="Sections du portail">
           <button type="button" aria-current={view === "actualite" ? "page" : undefined}
-            onClick={() => setView("actualite")}>Fil d'actualité</button>
-          <button type="button" aria-current={view === "projets" ? "page" : undefined}
-            onClick={() => { setFocusProjectId(null); setView("projets"); }}>Projets à la une</button>
+            onClick={() => { setFocusProjectId(null); setView("actualite"); }}>Fil d'actualité</button>
           <button type="button" aria-current={view === "services" ? "page" : undefined}
             onClick={() => { setView("services"); refreshCounts(); }}>Tous les projets</button>
           <button type="button" aria-current={view === "missions" ? "page" : undefined}
@@ -141,9 +140,11 @@ export default function PortalPage({ session, onLogout }) {
             onClick={() => setView("profil")}>Mes stats</button>
         </nav>
         {view === "actualite" ? (
-          <ActivityFeed onOpenProject={(id) => { setFocusProjectId(id); setView("projets"); }} />
-        ) : view === "projets" ? (
-          <FeaturedProjectsPage key={focusProjectId || "all"} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
+          <>
+            <FeaturedProjectsPage key={`${focusProjectId || "all"}-${focusTick}`} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
+            <h2 className="carousel-title">Dernières nouvelles</h2>
+            <ActivityFeed onOpenProject={(id) => { setFocusProjectId(id); setFocusTick((n) => n + 1); }} />
+          </>
         ) : view === "missions" ? (
           <MissionsPage session={session} />
         ) : view === "profil" ? (
