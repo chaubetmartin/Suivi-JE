@@ -128,7 +128,7 @@ export default function PortalPage({ session, onLogout }) {
         {savingKey && <small className="saving">Enregistrement…</small>}
         <nav className="view-nav" aria-label="Sections du portail">
           <button type="button" aria-current={view === "projets" ? "page" : undefined}
-            onClick={() => { setFocusProjectId(null); setView("projets"); }}>Projet à la une</button>
+            onClick={() => { setFocusProjectId(null); setView("projets"); }}>Projets à la une</button>
           <button type="button" aria-current={view === "services" ? "page" : undefined}
             onClick={() => { setView("services"); refreshCounts(); }}>Tous les projets</button>
           <button type="button" aria-current={view === "profil" ? "page" : undefined}

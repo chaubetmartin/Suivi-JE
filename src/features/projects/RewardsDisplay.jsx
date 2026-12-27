@@ -8,7 +8,7 @@ export function RewardChips({ rewards }) {
     rewards.trophies > 0 && ["🏆", rewards.trophies, plural(rewards.trophies, "trophée")],
     rewards.medals > 0 && ["🏅", rewards.medals, plural(rewards.medals, "médaille")],
     rewards.team > 0 && ["🤝", rewards.team, "Médaille équipe : " + plural(rewards.team, "projet") + " en groupe"],
-    rewards.multi > 0 && ["🌐", rewards.multi, "Médaille multi-pôles : " + plural(rewards.multi, "projet") + " utile à plusieurs pôles"],
+    rewards.multi > 0 && ["🌐", rewards.multi, "Médaille multi-pôles : " + plural(rewards.multi, "projet") + (rewards.multi > 1 ? " utiles" : " utile") + " à plusieurs pôles"],
   ].filter(Boolean);
   return (
     <span className="reward-chips">

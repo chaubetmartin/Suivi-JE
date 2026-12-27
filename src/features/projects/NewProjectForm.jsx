@@ -101,7 +101,7 @@ export default function NewProjectForm({ userId, poleIds, onPublished }) {
         <h2>Publier un projet</h2>
         <p className="message">
           Vous n'avez accès à aucun pôle pour publier. Demandez à un administrateur de vous donner l'accès
-          à votre pôle. Vous pouvez en attendant commenter les projets de tous les pôles.
+          à votre pôle. Vous pouvez, en attendant, commenter les projets de tous les pôles.
         </p>
       </div>
     );

@@ -41,7 +41,7 @@ export default function SetPasswordPage({ isInvite, onDone }) {
           <h1>Bienvenue !</h1>
           <p className="page-intro">
             Votre compte est activé. Aucun mot de passe à créer : les prochaines fois, cliquez sur
-            « Se connecter avec Slack » avec votre adresse mail N7 Consulting.
+            « Se connecter avec Slack » avec votre adresse e-mail N7 Consulting.
           </p>
           <button type="button" className="primary-button slack-main" onClick={continueWithoutPassword}>
             Accéder au portail
