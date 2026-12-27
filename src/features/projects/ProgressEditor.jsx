@@ -2,6 +2,7 @@ import { useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { isMissingTable } from "../../lib/supabaseHelpers";
 import { projectProgress } from "../../lib/progress";
+import { celebrate } from "../../lib/confetti";
 import ProgressDonut from "./ProgressDonut";
 
 // Éditeur d'avancement (réservé à l'auteur) : sous-missions facultatives,
@@ -47,6 +48,12 @@ export default function ProgressEditor({ projet, sousMissions, onSaved, onCancel
     if (projectError) return fail(projectError);
 
     setBusy(false);
+    // Le projet vient d'atteindre 100 % : confettis, et annonce Slack (une seule fois, côté serveur).
+    if (total === 100 && (projet.avancement ?? 0) < 100) {
+      celebrate();
+      supabase.functions.invoke("slack-annonce", { body: { projet_id: projet.id } })
+        .catch((announceError) => console.error("Annonce Slack :", announceError));
+    }
     onSaved();
   }
 

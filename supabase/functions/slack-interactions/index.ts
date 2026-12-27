@@ -1,5 +1,6 @@
 // Reçoit les clics Slack (menus, bouton « Ajouter », fenêtre de saisie), écrit dans la base
 // (mêmes tables que le site) et rafraîchit le message Slack.
+import { announceDone } from "../_shared/annonce.ts";
 import { db, slack, slackGet, loadProject, saveTotal, projectBlocks, projectText } from "../_shared/common.ts";
 
 const encoder = new TextEncoder();
@@ -29,6 +30,8 @@ async function refresh(channel: string, ts: string, projetId: string) {
   const loaded = await saveTotal(projetId);
   if (!loaded) return;
   await slack("chat.update", { channel, ts, text: projectText(loaded.projet), blocks: projectBlocks(loaded.projet, loaded.subs) });
+  // Projet à 100 % : annonce dans le canal (une seule fois par projet).
+  if (loaded.projet.avancement === 100) await announceDone(projetId);
 }
 
 async function setProgress(payload: any, action: any) {
