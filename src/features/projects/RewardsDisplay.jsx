@@ -8,7 +8,7 @@ export function RewardChips({ rewards }) {
     rewards.trophies > 0 && ["🏆", rewards.trophies, plural(rewards.trophies, "trophée")],
     rewards.medals > 0 && ["🏅", rewards.medals, plural(rewards.medals, "médaille")],
     rewards.team > 0 && ["🤝", rewards.team, "Médaille équipe : " + plural(rewards.team, "projet") + " en groupe"],
-    rewards.multi > 0 && ["🌐", rewards.multi, "Médaille multi-pôles : " + plural(rewards.multi, "projet") + " utile à plusieurs pôles"],
+    rewards.multi > 0 && ["🌐", rewards.multi, "Médaille multi-pôles : " + plural(rewards.multi, "projet") + (rewards.multi > 1 ? " utiles" : " utile") + " à plusieurs pôles"],
     rewards.flash > 0 && ["⚡", rewards.flash, `Médaille Éclair : ${plural(rewards.flash, "projet")} terminé en ${FLASH_DAYS} jours ou moins`],
     rewards.marathon > 0 && ["🏃", rewards.marathon, `Médaille Marathonien : ${plural(rewards.marathon, "projet")} mené jusqu'au bout après ${MARATHON_DAYS} jours`],
     rewards.chatty > 0 && ["💬", "", `Médaille Bavard : ${CHATTY_COMMENTS} commentaires écrits`],
