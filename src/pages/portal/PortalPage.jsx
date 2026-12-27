@@ -6,6 +6,7 @@ import { plural } from "../../lib/format";
 import ProfileNamePage from "../auth/ProfileNamePage";
 import ActivityFeed from "../../features/projects/ActivityFeed";
 import FeaturedProjectsPage from "../../features/projects/FeaturedProjectsPage";
+import MissionsPage from "../../features/missions/MissionsPage";
 import MyStatsPage from "./MyStatsPage";
 import PolePanel from "./PolePanel";
 
@@ -134,6 +135,8 @@ export default function PortalPage({ session, onLogout }) {
             onClick={() => { setFocusProjectId(null); setView("projets"); }}>Projets à la une</button>
           <button type="button" aria-current={view === "services" ? "page" : undefined}
             onClick={() => { setView("services"); refreshCounts(); }}>Tous les projets</button>
+          <button type="button" aria-current={view === "missions" ? "page" : undefined}
+            onClick={() => setView("missions")}>Missions</button>
           <button type="button" aria-current={view === "profil" ? "page" : undefined}
             onClick={() => setView("profil")}>Mes stats</button>
         </nav>
@@ -141,6 +144,8 @@ export default function PortalPage({ session, onLogout }) {
           <ActivityFeed onOpenProject={(id) => { setFocusProjectId(id); setView("projets"); }} />
         ) : view === "projets" ? (
           <FeaturedProjectsPage key={focusProjectId || "all"} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
+        ) : view === "missions" ? (
+          <MissionsPage session={session} />
         ) : view === "profil" ? (
           <MyStatsPage session={session} profileName={profileName} avatarUrl={avatarUrl} allowedPoleIds={allowedPoleIds} />
         ) : (

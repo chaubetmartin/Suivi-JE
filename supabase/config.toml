@@ -5,3 +5,7 @@ verify_jwt = false
 
 [functions.slack-interactions]
 verify_jwt = false
+
+# Se protège elle-même : session du membre (notifications) ou secret du rappel.
+[functions.slack-missions]
+verify_jwt = false
