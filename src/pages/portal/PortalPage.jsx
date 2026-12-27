@@ -143,7 +143,7 @@ export default function PortalPage({ session, onLogout }) {
           <>
             <FeaturedProjectsPage key={`${focusProjectId || "all"}-${focusTick}`} session={session} allowedPoleIds={allowedPoleIds} initialProjectId={focusProjectId} />
             <h2 className="carousel-title">Dernières nouvelles</h2>
-            <ActivityFeed onOpenProject={(id) => { setFocusProjectId(id); setFocusTick((n) => n + 1); }} />
+            <ActivityFeed onOpenMissions={() => setView("missions")} onOpenProject={(id) => { setFocusProjectId(id); setFocusTick((n) => n + 1); }} />
           </>
         ) : view === "missions" ? (
           <MissionsPage session={session} />
