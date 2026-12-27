@@ -61,7 +61,11 @@ Bibliothèques : `react`, `@supabase/supabase-js` (base et connexion), `motion` 
 
 **Projets.** Un projet a un pôle principal, éventuellement d'autres pôles (`projet_poles`) et des collaborateurs (`projet_collaborateurs`) : il apparaît alors aussi dans leurs pôles. Son avancement est la moyenne de ses sous-missions (`projet_sous_missions`), ou une valeur globale s'il n'en a pas. À 100 % il passe dans le carrousel « terminés ». Seul l'auteur peut modifier ou supprimer son projet ; tout le monde peut commenter. Un bloc « Projets similaires » (recherche plein texte Postgres, `015`) propose d'associer des projets proches.
 
-**Récompenses.** `lib/rewards.js` calcule à la volée : 1 médaille par projet terminé, 1 trophée toutes les 5 médailles, plus des médailles « équipe » et « multi-pôles ». Rien n'est stocké.
+**Récompenses.** `lib/rewards.js` calcule à la volée : 1 médaille par projet terminé, 1 trophée toutes les 5 médailles, plus des médailles « équipe » et « multi-pôles », et trois médailles surprises : ⚡ Éclair (projet terminé en 7 jours ou moins), 🏃 Marathonien (terminé après 90 jours ou plus, grâce à `projets.termine_le`) et 💬 Bavard (20 commentaires écrits). Rien n'est stocké.
+
+**Fil d'actualité.** L'onglet « Fil d'actualité » lit la table `activite` (script `021`). Des déclencheurs SQL y écrivent un événement quand un projet est publié, terminé ou commenté. Pour un nouveau type d'événement, insérer une ligne `activite` (`type`, `donnees` avec `texte` et `icone`) et, si besoin, le décrire dans `lib/activity.js`.
+
+**Projet à 100 %.** Des confettis (`lib/confetti.js`) s'affichent chez l'auteur, et la fonction `slack-annonce` (aussi appelée par `slack-interactions`) poste une annonce dans le canal donné par le secret `SLACK_CHANNEL_ANNONCES`, une seule fois par projet (`projets.annonce_slack_le`).
 
 **Postes.** Les administrateurs attribuent un poste à un membre avec la fonction SQL `attribuer_poste` (voir `docs/attribuer-postes.md`). La fiche du poste, écrite dans `data/poleContent.js`, s'affiche quand on clique sur le membre dans son pôle.
 

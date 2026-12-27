@@ -615,3 +615,12 @@ input[type="file"] { color: var(--text-soft); }
 /* Connexion : Slack mis en avant */
 .slack-main { width: 100%; margin-top: 1rem; padding: .8rem 1rem; font-size: 1.05rem; }
 .login-hint { margin: .6rem 0 0; text-align: center; font-size: .85rem; color: var(--text-soft); }
+
+/* Fil d'actualité */
+.activity-feed ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; max-width: 46rem; margin-inline: auto; }
+.activity-item { display: flex; gap: .75rem; align-items: flex-start; padding: .7rem .9rem; border-radius: 12px; background: var(--night, #0d1a33); }
+.activity-item.activity-highlight { background: rgba(255, 213, 0, .14); }
+.activity-body p { margin: 0; overflow-wrap: anywhere; }
+.activity-body small { opacity: .75; }
+.activity-body .text-button { display: inline; margin: 0; }
+.rewards-panel h4 { margin: 1rem 0 .6rem; color: var(--yellow); }
