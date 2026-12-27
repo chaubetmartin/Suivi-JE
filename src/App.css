@@ -615,3 +615,9 @@ input[type="file"] { color: var(--text-soft); }
 /* Connexion : Slack mis en avant */
 .slack-main { width: 100%; margin-top: 1rem; padding: .8rem 1rem; font-size: 1.05rem; }
 .login-hint { margin: .6rem 0 0; text-align: center; font-size: .85rem; color: var(--text-soft); }
+
+/* Modification des fiches de pôle et de poste */
+.fiche-editor { display: grid; gap: .8rem; margin: .6rem 0; }
+.fiche-editor label { display: grid; gap: .25rem; font-weight: 700; }
+.fiche-editor small { font-weight: 400; opacity: .8; }
+.fiche-editor textarea { width: 100%; font: inherit; line-height: 1.45; padding: .5rem .6rem; border-radius: 8px; border: 1px solid var(--yellow-dark); background: var(--night); color: var(--text); resize: vertical; }

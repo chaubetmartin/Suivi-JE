@@ -10,6 +10,9 @@ import Avatar from "../../ui/Avatar";
 import ProgressDonut from "../../features/projects/ProgressDonut";
 import ProjectCard from "../../features/projects/ProjectCard";
 import PosteRecap from "./PosteRecap";
+import FicheEditor from "./FicheEditor";
+import { fetchFiches, saveFiche, resetFiche } from "../../lib/fiches";
+import { presentationToText, textToPresentation } from "../../lib/ficheText";
 
 // Code PostgreSQL renvoyé quand une colonne n'existe pas encore (script 001 pas encore exécuté).
 const UNDEFINED_COLUMN = "42703";
@@ -38,7 +41,35 @@ export default function PolePanel({ service, session, texts, saveText, canEdit =
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const user = session.user;
-  const content = contentOf(service.id);
+  const [fiches, setFiches] = useState({});
+  const [editingPole, setEditingPole] = useState(false);
+  const base = contentOf(service.id);
+  // Textes modifiés par les membres (table fiches_contenu) : ils remplacent ceux du site.
+  const content = {
+    presentation: fiches[`pole:${service.id}`] || base.presentation,
+    postes: base.postes.map((poste) => fiches[`poste:${service.id}/${poste.id}`] || poste),
+  };
+  const isMember = members.some((m) => m.userId === user.id);
+  const holdsPoste = (posteId) => posteRows.some((r) => r.user_id === user.id && r.poste_id === posteId);
+  const canEditPole = canEdit || isMember || posteRows.some((r) => r.user_id === user.id);
+  const canEditPoste = (posteId) => canEdit || holdsPoste(posteId);
+
+  const reloadFiches = useCallback(async () => setFiches(await fetchFiches()), []);
+  useEffect(() => { reloadFiches(); }, [reloadFiches]);
+
+  // Enregistre ou réinitialise une fiche ; renvoie un message en cas d'erreur.
+  async function saveContent(type, cle, contenu) {
+    const { error } = await saveFiche(type, cle, contenu, user.id);
+    if (error) return "Enregistrement impossible : " + error.message;
+    await reloadFiches();
+    return "";
+  }
+  async function resetContent(type, cle) {
+    const { error } = await resetFiche(type, cle);
+    if (error) return "Retour au texte d'origine impossible : " + error.message;
+    await reloadFiches();
+    return "";
+  }
 
   const loadMembers = useCallback(async (id) => {
     const [{ data: adhesions }, profiles] = await Promise.all([
@@ -143,6 +174,7 @@ export default function PolePanel({ service, session, texts, saveText, canEdit =
     setBusy(false);
   }
 
+  const holdsAnyPoste = posteRows.some((r) => r.user_id === user.id);
   const postesOf = (id) => content.postes.filter((poste) => posteRows.some((r) => r.user_id === id && r.poste_id === poste.id));
   // Membres proposés au curseur : ceux du pôle et les auteurs de projets du pôle, par ordre alphabétique.
   const filterMembers = [...new Set([...members.map((m) => m.userId), ...posteRows.map((r) => r.user_id), ...projects.map((p) => p.auteur_id)])]
@@ -163,7 +195,31 @@ export default function PolePanel({ service, session, texts, saveText, canEdit =
         onBlur={(e) => saveText(`${service.key}-description`, e.currentTarget.textContent)}>
         {texts[`${service.key}-description`] || service.description}
       </p>
-      {content.presentation && (
+      {editingPole && (
+        <div className="pole-presentation">
+          <FicheEditor
+            fields={[{ key: "texte", label: `Fiche du pôle ${service.label}`, rows: 20,
+              hint: "Premier paragraphe : le résumé. Puis une section par « # Titre », suivi d'un point par ligne.",
+              value: presentationToText(content.presentation) }]}
+            onCancel={() => setEditingPole(false)}
+            onReset={fiches[`pole:${service.id}`] ? async () => {
+              const message = await resetContent("pole", service.id);
+              if (!message) setEditingPole(false);
+              return message;
+            } : null}
+            onSave={async (v) => {
+              const message = await saveContent("pole", service.id, textToPresentation(v.texte));
+              if (!message) setEditingPole(false);
+              return message;
+            }} />
+        </div>
+      )}
+      {!editingPole && canEditPole && (
+        <button type="button" className="action-btn" onClick={() => setEditingPole(true)}>
+          Modifier la fiche du pôle
+        </button>
+      )}
+      {!editingPole && content.presentation && (
         <details className="pole-presentation" open>
           <summary>À quoi sert le pôle {service.label} ?</summary>
           <p>{content.presentation.resume}</p>
@@ -177,9 +233,11 @@ export default function PolePanel({ service, session, texts, saveText, canEdit =
       )}
 
       <div className="pole-projects">
-        {pickedIds.map((id) => (
-          <PosteRecap key={id} name={names[id] || "Membre"}
-            postes={postesOf(id)} />
+        {[...new Set([...(holdsAnyPoste ? [user.id] : []), ...pickedIds])].map((id) => (
+          <PosteRecap key={id} name={id === user.id ? "Vous" : names[id] || "Membre"}
+            postes={postesOf(id)} canEditPoste={canEditPoste}
+            onSavePoste={(posteId, contenu) => saveContent("poste", `${service.id}/${posteId}`, contenu)}
+            onResetPoste={(posteId) => resetContent("poste", `${service.id}/${posteId}`)} />
         ))}
         <h3>Projets du pôle</h3>
         {filterMembers.length > 0 && (
