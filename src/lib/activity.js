@@ -7,8 +7,15 @@ import { POLES } from "../data/poles";
 export const ACTIVITY_TYPES = {
   projet_publie: { icon: "🚀", text: (d) => `a publié le projet « ${d.nom} »` },
   projet_termine: { icon: "🎉", text: (d) => `a terminé le projet « ${d.nom} »`, highlight: true },
+  mission_proposee: { icon: "🎯", text: (d) => `a proposé la mission « ${d.titre} »` },
+  mission_acceptee: { icon: "🤝", text: (d) => `a accepté la mission « ${d.titre} »` },
+  mission_reprise: { icon: "⏰", text: (d) => `doit réaliser la mission « ${d.titre} » faute de preneur` },
+  mission_terminee: { icon: "🏅", text: (d) => `a terminé la mission « ${d.titre} »`, highlight: true },
   commentaire: { icon: "💬", text: (d) => `a commenté « ${d.nom} »${d.extrait ? ` : « ${d.extrait} »` : ""}` },
 };
+
+// Les événements de mission renvoient vers l'onglet Missions.
+export const isMissionEvent = (event) => String(event.type).startsWith("mission_");
 
 export function describeActivity(event) {
   const data = event.donnees || {};
