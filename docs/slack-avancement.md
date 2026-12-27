@@ -39,3 +39,13 @@ Onglet Actions > « Rappel Slack » > Run workflow, en indiquant votre adresse e
 - Le membre Slack est reconnu par son **adresse email**, identique à celle de son compte du site (comme pour la connexion Slack).
 - Seul l'auteur d'un projet peut le modifier depuis Slack.
 - Un projet est « terminé » à 100 % : il n'est plus rappelé.
+
+## Annonce des projets terminés
+
+Quand un projet atteint 100 %, le bot annonce « Bravo @membre » dans un canal.
+
+1. Inviter le bot dans le canal choisi (`/invite @nom-du-bot`).
+2. Dans Supabase : *Edge Functions > Secrets*, ajouter `SLACK_CHANNEL_ANNONCES` = identifiant du canal (clic droit sur le canal > Copier le lien : l'identifiant commence par `C`).
+3. Lancer `supabase/migrations/021_fil_actualite.sql`, puis déployer les fonctions (workflow « Déployer les fonctions Supabase »).
+
+Sans le secret, rien n'est envoyé et le reste du site fonctionne normalement.

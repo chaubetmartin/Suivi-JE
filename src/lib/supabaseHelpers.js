@@ -16,12 +16,16 @@ export async function fetchProfiles() {
 
 // Tables nécessaires au calcul des pôles d'un projet et des récompenses.
 export async function fetchProjectLinks() {
-  const [collabs, extras, adhesions] = await Promise.all([
+  const [collabs, extras, adhesions, comments] = await Promise.all([
     supabase.from("projet_collaborateurs").select("projet_id, user_id"),
     supabase.from("projet_poles").select("projet_id, pole_id"),
     supabase.from("adhesions").select("pole_id, user_id"),
+    supabase.from("projet_commentaires").select("auteur_id"),
   ]);
-  return { collabRows: collabs.data || [], extraRows: extras.data || [], adhesionRows: adhesions.data || [] };
+  return {
+    collabRows: collabs.data || [], extraRows: extras.data || [], adhesionRows: adhesions.data || [],
+    commentRows: comments.data || [],
+  };
 }
 
 // Images des projets (bucket public « projets »).
