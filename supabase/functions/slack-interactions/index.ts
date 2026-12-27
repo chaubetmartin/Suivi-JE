@@ -1,6 +1,9 @@
 // Reçoit les clics Slack (menus, bouton « Ajouter », fenêtre de saisie), écrit dans la base
 // (mêmes tables que le site) et rafraîchit le message Slack.
-import { db, slack, slackGet, loadProject, saveTotal, projectBlocks, projectText } from "../_shared/common.ts";
+import {
+  db, slack, slackGet, loadProject, saveTotal, projectBlocks, projectText,
+  loadMission, siteUserOfSlack, notifyAccepted, notifyProgress, missionProgressBlocks, missionProgressText,
+} from "../_shared/common.ts";
 
 const encoder = new TextEncoder();
 
@@ -85,6 +88,50 @@ async function submitAdd(payload: any) {
   return new Response("");
 }
 
+// Bouton « J'accepte la mission » du message Slack : mêmes règles que le site (fonction SQL).
+async function acceptMission(payload: any, action: any) {
+  const userId = await siteUserOfSlack(payload.user.id);
+  const missionId = String(action.value);
+  const reply = (text: string) => slack("chat.postEphemeral", { channel: payload.channel.id, user: payload.user.id, text });
+  if (!userId) return reply("Je ne retrouve pas ton compte sur le site avec ton adresse Slack.");
+  const { error } = await db.rpc("accepter_mission_pour", { p_mission: missionId, p_user: userId });
+  if (error) return reply(error.message);
+  const m = await loadMission(missionId);
+  if (!m) return;
+  // Remplace les boutons par la confirmation et par le suivi d'avancement.
+  await slack("chat.update", {
+    channel: payload.channel.id, ts: payload.message.ts, text: `Tu as accepté la mission « ${m.titre} »`,
+    blocks: [
+      { type: "section", text: { type: "mrkdwn", text: `✅ Tu as accepté la mission *${m.titre}*. Tu as *${m.delai_jours} jour${m.delai_jours > 1 ? "s" : ""}* pour la finir ; donne régulièrement des nouvelles :` } },
+      ...missionProgressBlocks(m),
+    ],
+  });
+  const { data: claimed } = await db.from("missions").update({ slack_accepte_envoye: true })
+    .eq("id", m.id).eq("slack_accepte_envoye", false).select("id");
+  if (claimed?.length) await notifyAccepted(m);
+}
+
+// Menu d'avancement d'une mission acceptée : réservé à celui qui l'a acceptée.
+async function missionProgress(payload: any, action: any) {
+  const userId = await siteUserOfSlack(payload.user.id);
+  const [, missionId] = String(action.block_id).split(":");
+  const value = Number(action.selected_option.value);
+  if (!userId || !(value >= 0 && value <= 100)) return;
+  const { data: suiviId, error } = await db.rpc("suivre_mission_pour", { p_mission: missionId, p_user: userId, p_avancement: value, p_note: null });
+  if (error) {
+    await slack("chat.postEphemeral", { channel: payload.channel.id, user: payload.user.id, text: error.message });
+    return;
+  }
+  const m = await loadMission(missionId);
+  if (!m) return;
+  await slack("chat.update", {
+    channel: payload.channel.id, ts: payload.message.ts, text: missionProgressText(m),
+    blocks: [...missionProgressBlocks(m), ...(m.avancement >= 100 ? [{ type: "context", elements: [{ type: "mrkdwn", text: "🏅 Mission terminée, bravo !" }] }] : [])],
+  });
+  await db.from("mission_suivis").update({ slack_envoye: true }).eq("id", suiviId);
+  await notifyProgress(m, value, null);
+}
+
 Deno.serve(async (request) => {
   const raw = await request.text();
   if (!(await validSignature(request, raw))) return new Response("Signature invalide", { status: 401 });
@@ -94,6 +141,8 @@ Deno.serve(async (request) => {
       const action = payload.actions?.[0];
       if (action?.action_id === "set_progress" || action?.action_id === "set_global") await setProgress(payload, action);
       else if (action?.action_id === "add_sub") await openAddModal(payload, action);
+      else if (action?.action_id === "mission_accept") await acceptMission(payload, action);
+      else if (action?.action_id === "mission_progress") await missionProgress(payload, action);
     } else if (payload.type === "view_submission" && payload.view.callback_id === "add_sub") {
       return await submitAdd(payload);
     }

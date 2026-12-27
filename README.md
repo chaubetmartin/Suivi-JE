@@ -27,6 +27,7 @@ src/
     progress.js              calcul de l'avancement d'un projet
     projectPoles.js          dans quels pôles apparaît un projet
     rewards.js               médailles et trophées (calculés, jamais stockés)
+    missions.js, missionRewards.js   règles et récompenses des missions
     similarProjects.js       recherche de projets proches
     format.js                dates, initiales, pluriels
   data/
@@ -41,6 +42,7 @@ src/
     ProjectCard, Comments, NewProjectForm, AddProjectButton,
     ProgressDonut, ProgressEditor, SimilarProjects,
     RewardsDisplay
+  features/missions/       onglet Missions : MissionsPage, MissionForm, MissionCard
   ui/                      briques réutilisables : Avatar, Modal,
                            Coverflow, EmojiPicker, ErrorScreen
   App.css, index.css       styles du site
@@ -63,13 +65,15 @@ Bibliothèques : `react`, `@supabase/supabase-js` (base et connexion), `motion` 
 
 **Récompenses.** `lib/rewards.js` calcule à la volée : 1 médaille par projet terminé, 1 trophée toutes les 5 médailles, plus des médailles « équipe » et « multi-pôles ». Rien n'est stocké.
 
+**Missions.** Onglet *Missions* : un membre propose une petite mission (difficulté, pour tout le monde, des pôles ou des personnes ; réservée 12 h aux pôles visés), un autre l'accepte et donne des nouvelles, sans preneur c'est l'auteur qui la fait. Récompenses ⭐/🏅 calculées dans `lib/missionRewards.js`, notifications et rappels Slack (`slack-missions`). Détails : `docs/missions.md`.
+
 **Postes.** Les administrateurs attribuent un poste à un membre avec la fonction SQL `attribuer_poste` (voir `docs/attribuer-postes.md`). La fiche du poste, écrite dans `data/poleContent.js`, s'affiche quand on clique sur le membre dans son pôle.
 
 **Slack.** Le workflow `rappel-slack.yml` appelle chaque lundi et jeudi la fonction `slack-rappel`, qui envoie un message privé aux membres ayant des projets non terminés. Ils règlent l'avancement depuis Slack : `slack-interactions` écrit dans les mêmes tables que le site. Mise en place : `docs/slack-avancement.md`.
 
 ## Données (Supabase)
 
-Tables principales : `profils`, `poles`, `adhesions`, `acces_poles`, `administrateurs`, `membre_postes`, `projets`, `projet_poles`, `projet_collaborateurs`, `projet_sous_missions`, `projet_commentaires`, `projet_liens`, `fichiers`, `textes`. Stockage : buckets `documents` (fichiers, privé) et `projets` (images, public). Dans *Authentication > URL Configuration*, l'adresse du site doit figurer dans « Redirect URLs ».
+Tables principales : `profils`, `poles`, `adhesions`, `acces_poles`, `administrateurs`, `membre_postes`, `projets`, `projet_poles`, `projet_collaborateurs`, `projet_sous_missions`, `projet_commentaires`, `projet_liens`, `missions`, `mission_poles`, `mission_personnes`, `mission_suivis`, `fichiers`, `textes`. Stockage : buckets `documents` (fichiers, privé) et `projets` (images, public). Dans *Authentication > URL Configuration*, l'adresse du site doit figurer dans « Redirect URLs ».
 
 ## Modifier le site
 
