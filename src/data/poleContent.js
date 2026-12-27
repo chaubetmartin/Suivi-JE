@@ -7,7 +7,47 @@
 // L'id d'un poste est enregistré en base : ne pas le changer une fois publié.
 export const POLE_CONTENT = {
   "panel-commercial": {
-    "presentation": null,
+    "presentation": {
+      "resume": "Acti’Co, pour Activité Commerciale, est le plus gros pôle de la Junior-Entreprise et celui qui garantit son chiffre d’affaires. Son métier est de vendre des études à des entreprises. Quand un client a un besoin technique, le pôle chiffre le projet et lui envoie une proposition commerciale (PC). Une fois le contrat signé, il confie la réalisation à un·e étudiant·e de l’école, l’intervenant·e, et suit l’étude jusqu’à la livraison.",
+      "sections": [
+        {
+          "titre": "Trouver des clients",
+          "points": [
+            "Prospecter par téléphone, par mails ciblés et sur les salons, avec une session de prospection chaque semaine.",
+            "Répondre aux appels d’offres publiés par les entreprises.",
+            "Garder le contact avec les anciens clients pour leur vendre de nouvelles études.",
+            "Surveiller le marché et les concurrents pour adapter les offres et les prix."
+          ]
+        },
+        {
+          "titre": "Vendre une étude",
+          "points": [
+            "Rencontrer le client pour comprendre son besoin, puis publier le compte-rendu sur Slack le jour même.",
+            "Vérifier que le projet est faisable techniquement et chiffrer le travail.",
+            "Rédiger la méthodologie, le devis et la proposition commerciale. Le pôle s’entraîne à les présenter avec des PC blanches.",
+            "Négocier et relancer le client jusqu’à la signature."
+          ]
+        },
+        {
+          "titre": "Suivre l’étude jusqu’à la livraison",
+          "points": [
+            "Rédiger le cahier des charges et les documents contractuels.",
+            "Choisir l’intervenant·e et faire un point d’avancement avec lui ou elle chaque semaine.",
+            "Tenir le client informé, faire respecter le cahier des charges et anticiper les retards.",
+            "Tester et valider ce qui est livré, puis s’assurer que le client est satisfait."
+          ]
+        },
+        {
+          "titre": "En lien avec les autres pôles",
+          "points": [
+            "RH : le pool d’intervenants dans lequel le pôle recrute pour ses études.",
+            "Qualité : la correction des documents avant signature et l’audit de chaque étude terminée.",
+            "Trésorerie : les factures du client et le bulletin de versement de l’intervenant·e.",
+            "Marketing : les plaquettes, les offres de prestations et les demandes de clients venues de la communication."
+          ]
+        }
+      ]
+    },
     "postes": [
       {
         "id": "directeur-technique",
@@ -245,15 +285,37 @@ export const POLE_CONTENT = {
   },
   "panel-dsi": {
     "presentation": {
-      "resume": "Le pôle SI développe et maintient les outils informatiques de la J.E. pour faciliter le travail des administrateurs.",
+      "resume": "Le pôle DSI (systèmes d’information) gère tous les outils informatiques de la Junior-Entreprise : le site web, les serveurs, le Drive, les adresses mail et Capitole, notre outil interne. Il les maintient en état de marche, protège les données et développe de nouveaux outils pour faire gagner du temps aux autres pôles. Il travaille avec la direction technique, rattachée à Acti’Co.",
       "sections": [
         {
-          "titre": "Les missions du pôle",
+          "titre": "Faire fonctionner les outils",
           "points": [
-            "Développer des outils pour faciliter les tâches des administrateur·trice·s (site web, outils internes comme Capitole, automatisation des documents côté Activité Commerciale).",
-            "Assurer la sauvegarde du parc informatique : drive de la J.E. et documents importants, à intervalle de temps régulier.",
-            "Assurer le bon fonctionnement et la sécurité des outils : stockage, adresses mail personnalisées, hébergement du site web, de GitLab et de Capitole.",
-            "En bonus : sensibiliser au phishing, organiser des événements tech."
+            "Gérer le Google Workspace : comptes, adresses mail @n7consulting.fr et Drive partagés.",
+            "Mettre à jour le site www.n7consulting.fr et améliorer sa place dans les moteurs de recherche.",
+            "Administrer les serveurs, Capitole et le GitLab utilisé par les intervenants."
+          ]
+        },
+        {
+          "titre": "Développer et automatiser",
+          "points": [
+            "Créer des outils internes et faire évoluer Capitole.",
+            "Automatiser les tâches répétitives, par exemple la création de documents pour Acti’Co.",
+            "Stocker les données et les présenter clairement aux pôles qui en ont besoin."
+          ]
+        },
+        {
+          "titre": "Protéger la structure",
+          "points": [
+            "Sauvegarder régulièrement le Drive et les documents importants.",
+            "Vérifier que le RGPD est respecté et tenir le registre de traitement des données.",
+            "Suivre les licences des logiciels utilisés par les membres et sur les études."
+          ]
+        },
+        {
+          "titre": "Accompagner les membres",
+          "points": [
+            "Répondre aux problèmes et aux besoins informatiques des autres pôles.",
+            "Former le mandat aux outils, à l’IA et au RGPD, et le sensibiliser au phishing."
           ]
         }
       ]
@@ -288,20 +350,39 @@ export const POLE_CONTENT = {
   },
   "panel-marketing": {
     "presentation": {
-      "resume": "Le marketing est l’analyse des besoins des consommateurs et l’ensemble des moyens d’action utilisés pour influencer leur comportement (et donc leurs ventes).",
+      "resume": "Le pôle Marketing fait connaître N7 Consulting et donne envie aux entreprises de travailler avec elle. Il construit la stratégie marketing du mandat à partir de la stratégie commerciale, gère la communication sur LinkedIn et Instagram et crée tous les supports visuels. Il mène aussi des actions pour que des clients viennent d’eux-mêmes, sans prospection directe.",
       "sections": [
         {
-          "titre": "Composition du pôle",
+          "titre": "Communiquer",
           "points": [
-            "Responsable Marketing : manage et pilote le pôle, construit une stratégie marketing et la fait évoluer, lance des projets et crée des plans d’actions, met à jour les outils de planification et de suivi en communication.",
-            "Chargé·e Design et Marketing : réalise tout type de contenu marketing, fait rayonner N7 Consulting et le mouvement via les réseaux sociaux, fait de la veille, travaille avec l’Activité Commerciale, réalise des visuels pour les prix."
+            "Préparer le plan de com, puis rédiger et publier les posts LinkedIn et Instagram.",
+            "Créer les visuels sur Figma et garder une identité visuelle cohérente.",
+            "Produire des contenus audiovisuels : présentation des membres, annonces d’événements, aftermovies.",
+            "Réaliser le design des dossiers de prix."
           ]
         },
         {
-          "titre": "Deux approches",
+          "titre": "Attirer des clients",
           "points": [
-            "Marketing entrant (inbound) : faire venir à soi le client (SEO, GEO, création de contenu, tunnel de vente).",
-            "Marketing sortant (outbound) : aller chercher le client (SEA, appels téléphoniques, plaquettes commerciales)."
+            "Repérer les salons professionnels utiles, organiser la participation et en faire le bilan.",
+            "Envoyer des campagnes de mails aux anciens clients, aux prospects et aux partenaires.",
+            "Améliorer la visibilité de N7 Consulting sur les moteurs de recherche (SEO) et dans les réponses des IA (GEO).",
+            "Qualifier chaque demande reçue : besoin, budget, délai et faisabilité."
+          ]
+        },
+        {
+          "titre": "Piloter par les résultats",
+          "points": [
+            "Fixer les axes, les objectifs et les indicateurs du mandat, puis ajuster selon les résultats.",
+            "Mesurer ce que rapporte chaque action : demandes reçues, rendez-vous obtenus, études signées."
+          ]
+        },
+        {
+          "titre": "En lien avec les autres pôles",
+          "points": [
+            "Acti’Co : les plaquettes, les offres de prestations et les retours du terrain sur les besoins des clients.",
+            "Qualité : la relecture des publications sur Slack avant leur mise en ligne.",
+            "RH : la communication autour du recrutement et des événements."
           ]
         }
       ]
@@ -510,21 +591,29 @@ export const POLE_CONTENT = {
   },
   "panel-presidences": {
     "presentation": {
-      "resume": "Le·la Président·e est le responsable légal de la structure : il ou elle porte la stratégie, représente la Junior-Entreprise à l’extérieur et manage l’équipe.",
+      "resume": "La présidence dirige la Junior-Entreprise et en est légalement responsable, au civil comme au pénal. Elle fixe le cap avec le bureau, s’assure que chaque pôle avance vers les objectifs du mandat et représente N7 Consulting auprès de l’école, des partenaires et de la CNJE, la confédération qui regroupe les Junior-Entreprises.",
       "sections": [
         {
-          "titre": "Un rôle triple",
+          "titre": "Définir et suivre la stratégie",
           "points": [
-            "Stratégie : construire et suivre la stratégie triennale, analyser, gérer les risques, prendre les décisions.",
-            "Image externe : représenter la J.E. à l’extérieur, être le contact privilégié des parties prenantes, gérer les partenaires.",
-            "Équipe : manager une équipe de 18 personnes, gérer les situations de crise, gérer les projets."
+            "Construire le plan d’action en début de mandat avec la nouvelle équipe, dans la continuité de la stratégie sur trois ans.",
+            "Traduire cette stratégie en objectifs mesurables (méthode OKR) et faire le point chaque trimestre.",
+            "Analyser l’environnement et les risques, puis prendre les décisions importantes avec le bureau."
           ]
         },
         {
-          "titre": "À quoi sert la stratégie ?",
+          "titre": "Représenter N7 Consulting",
           "points": [
-            "Définir une direction claire et structurer les actions pour atteindre un objectif.",
-            "Elle est pilotée avec la méthode OKR (objectifs et résultats clés)."
+            "Entretenir les relations avec l’administration de l’école, les partenaires et les autres associations de l’ENSEEIHT.",
+            "Faire le lien avec la CNJE : assemblées, congrès et réunions de suivi tous les deux mois.",
+            "Participer à l’organisation des événements et aux candidatures aux prix."
+          ]
+        },
+        {
+          "titre": "Animer l’équipe",
+          "points": [
+            "Échanger régulièrement avec chaque membre et veiller à son bien-être.",
+            "S’assurer que les pôles travaillent bien ensemble et gérer les situations de crise."
           ]
         },
         {
@@ -565,29 +654,37 @@ export const POLE_CONTENT = {
   },
   "panel-qualite": {
     "presentation": {
-      "resume": "Le pôle Qualité fait fonctionner le système de management par la qualité (SMQ) : l’ensemble des actions mises en place pour améliorer le fonctionnement de la structure.",
+      "resume": "Le pôle Qualité vérifie que la Junior-Entreprise respecte les règles et l’aide à mieux fonctionner. Concrètement, il corrige les documents de chaque étude, contrôle les pièces comptables, suit les indicateurs de tous les pôles et prépare les deux audits de la structure : celui de la CNJE, nécessaire pour garder la marque Junior-Entreprise, et celui de la norme ISO 9001.",
       "sections": [
         {
-          "titre": "Les rôles du pôle",
+          "titre": "Contrôler les études",
           "points": [
-            "Chargé·e Qualité : corrige les documents d’étude, assure le respect du cadre déontologique de chaque étude, référent·e sur le cadre légal.",
-            "Responsable Qualité : analyse la performance et les risques, prépare les audits, met à jour les processus, pilote la structure via le SMQ, vérifie les pièces comptables. Membre du bureau."
+            "Corriger les documents avant leur signature, en moins de 24 h : convention d’étude, cahier des charges, récapitulatif de mission.",
+            "Vérifier la déontologie : l’étude doit avoir un lien avec la formation et l’intervenant·e doit rester libre d’organiser son travail.",
+            "Auditer chaque étude dans la semaine qui suit sa clôture, avant l’archivage du dossier."
           ]
         },
         {
-          "titre": "À quoi sert le SMQ ?",
+          "titre": "Contrôler les pièces comptables et la communication",
           "points": [
-            "Deux objectifs : l’amélioration continue et atteindre les objectifs fixés par la structure.",
-            "Identifier les forces et faiblesses, optimiser les tâches.",
-            "Garantir la pérennité des actions malgré le changement de mandat, pour une gestion saine de la structure."
+            "Vérifier les factures, les bulletins de versement et les notes de frais édités avec la Trésorerie.",
+            "Relire les publications du Marketing avant leur mise en ligne."
           ]
         },
         {
-          "titre": "Les 7 processus de N7 Consulting",
+          "titre": "Améliorer le fonctionnement des pôles",
           "points": [
-            "Processus métier : Stratégie et pilotage, Commercial.",
-            "Processus support : RFP, Trésorerie, GRH, Gestion matérielle, Marketing.",
-            "Chaque processus a un pilote et des indicateurs, et les processus sont revus tous les 6 mois."
+            "Faire vivre le système de management par la qualité (SMQ) : des processus écrits, un pilote pour chacun et des indicateurs, pour ne rien perdre au changement de mandat.",
+            "Suivre les indicateurs (KPI) avec chaque pôle et chercher des solutions quand un résultat baisse.",
+            "Revoir les processus tous les six mois et traiter les non-conformités."
+          ]
+        },
+        {
+          "titre": "Préparer les audits",
+          "points": [
+            "Audit-Conseil CNJE : cadre légal, stratégie, activité commerciale, ressources humaines et trésorerie.",
+            "Audit ISO 9001 : une certification volontaire, sur un cycle de trois ans.",
+            "Organiser un audit blanc avant chaque audit officiel."
           ]
         }
       ]
@@ -671,41 +768,39 @@ export const POLE_CONTENT = {
   },
   "panel-rh": {
     "presentation": {
-      "resume": "Le pôle RH s’occupe des personnes de la structure : accompagner les membres, animer la vie interne, former, et tenir le cadre administratif et légal de l’association.",
+      "resume": "Le pôle RH s’occupe des personnes et de la vie de l’association. Il recrute et forme le futur mandat, veille à la cohésion de l’équipe et gère le pool d’intervenants, c’est-à-dire les étudiant·e·s qui réalisent les études. Il tient aussi la partie administrative et légale : statuts, assemblées générales, conseils d’administration et archives.",
       "sections": [
         {
-          "titre": "À quoi sert le pôle ?",
+          "titre": "Recruter et former le mandat",
           "points": [
-            "Intégration et accompagnement des nouveaux membres.",
-            "Cohésion d’équipe et organisation d’activités internes.",
-            "Communication interne et circulation de l’information.",
-            "Formation et développement des compétences des administrateurs et des intervenants.",
-            "Suivi des membres et identification de leurs besoins.",
-            "Motivation et engagement au sein de la J.E."
+            "Organiser le RFP, le recrutement et la formation des nouveaux membres : profils recherchés, événements, sélection et passation.",
+            "Proposer des formations techniques et aux soft skills, pour les membres comme pour les intervenants.",
+            "Garder à jour les fiches de poste et les books de passation."
           ]
         },
         {
-          "titre": "Le·la Secrétaire Général·e : cadre administratif et légal",
+          "titre": "Faire vivre l’équipe",
           "points": [
-            "Assurer le suivi statutaire : tenir à jour et en règle les documents légaux (statuts, règlement intérieur, récépissé de préfecture, parution au Journal Officiel).",
-            "Organiser et animer les CA et les AG, rédiger les comptes rendus.",
-            "Tenir le classeur d’association et l’archivage des documents, dans le respect des durées de conservation."
+            "Organiser les événements de cohésion et le team building.",
+            "Suivre la motivation de chacun·e et intervenir en cas de tension.",
+            "Faire circuler l’information entre les pôles."
           ]
         },
         {
-          "titre": "Le·la Chargé·e RH : intervenants et recrutement",
+          "titre": "Gérer les intervenants et les alumni",
           "points": [
-            "Recrutement : cadre légal, formation, sélection finale.",
-            "Lien avec les administrateurs : sélection pour les projets, événements de cohésion.",
-            "Gestion du pool d’intervenants : utilisateurs actifs, conformité des dossiers.",
-            "Gestion des formations : formations techniques et aux soft skills."
+            "Tenir à jour la base des intervenants et vérifier que leurs dossiers sont conformes.",
+            "Aider Acti’Co à définir le profil recherché, analyser les CV et mener les entretiens de motivation.",
+            "Suivre les intervenants pendant leurs études et faire connaître ces missions aux étudiant·e·s.",
+            "Animer le réseau des anciens : newsletter, interviews, formations et événements."
           ]
         },
         {
-          "titre": "Le cadre légal en bref",
+          "titre": "Tenir le cadre administratif et légal",
           "points": [
-            "La J.E. est une association loi 1901 à vocation économique et pédagogique : elle n’est pas l’employeur de ses intervenants (statut dérogatoire).",
-            "Toutes les règles du cadre légal visent à éviter la requalification en salariat : on parle de rétribution et d’intervenant, pas de salaire ni de consultant."
+            "Préparer et animer les conseils d’administration chaque semaine et les assemblées générales, puis rédiger les comptes-rendus.",
+            "Mettre à jour les statuts et le règlement intérieur, et faire les déclarations en préfecture.",
+            "Archiver les documents officiels en respectant les durées de conservation."
           ]
         }
       ]
@@ -816,29 +911,38 @@ export const POLE_CONTENT = {
   },
   "panel-tresorerie": {
     "presentation": {
-      "resume": "Le pôle Trésorerie veille à la stabilité financière de la J.E.",
+      "resume": "Le pôle Trésorerie gère l’argent de la Junior-Entreprise et veille à sa stabilité financière. Il facture les clients, rétribue les intervenants, règle les dépenses, construit le budget du mandat et déclare les cotisations et les impôts. Toute entrée ou sortie d’argent passe par lui.",
       "sections": [
         {
-          "titre": "Les missions du pôle",
+          "titre": "Encaisser et payer",
           "points": [
-            "Éditer les factures et les bulletins de versement.",
-            "Suivre et effectuer les paiements.",
-            "Établir et suivre le budget prévisionnel.",
-            "Remplir les déclaratifs obligatoires en Junior.",
-            "Tenir la comptabilité avec l’expert-comptable (Rydge) et suivre les créances clients et les dettes fournisseurs."
+            "Éditer les factures des études : acompte, facture intermédiaire et solde, puis suivre leur paiement.",
+            "Éditer les bulletins de versement (BV), qui rétribuent les intervenants une fois le client payé et le rapport pédagogique rendu.",
+            "Payer les fournisseurs et rembourser les notes de frais des membres, sur justificatifs."
           ]
         },
         {
-          "titre": "Un double contrôle",
+          "titre": "Piloter le budget",
           "points": [
-            "Deux acteurs distincts utilisant deux outils différents (le pôle Trésorerie et l’expert-comptable, avec le pôle Qualité) vérifient chaque document, pour prévenir les erreurs et la fraude."
+            "Construire le budget prévisionnel en début de mandat, en accord avec la stratégie.",
+            "L’actualiser au fil des projets et suivre ce que l’on nous doit et ce que nous devons.",
+            "Présenter les décisions financières au conseil d’administration et les faire voter."
           ]
         },
         {
-          "titre": "Cadre légal",
+          "titre": "Tenir la comptabilité et déclarer",
           "points": [
-            "La rétribution des étudiants est qualifiée d’honoraires (et non de salaires), comptés en Jour-Étude Homme (JEH).",
-            "Les Juniors doivent disposer d’un numéro de TVA intracommunautaire, le mentionner sur leurs factures, et déclarer, collecter et régler la TVA."
+            "Enregistrer chaque opération et préparer la clôture des comptes avec l’expert-comptable, Rydge.",
+            "Déclarer les cotisations sociales à l’URSSAF chaque mois.",
+            "Déclarer la TVA chaque mois, puis l’impôt sur les sociétés et les autres déclarations annuelles.",
+            "Archiver les pièces comptables pendant dix ans."
+          ]
+        },
+        {
+          "titre": "Éviter les erreurs et la fraude",
+          "points": [
+            "Faire vérifier chaque document par une deuxième personne, avec l’aide du pôle Qualité.",
+            "Comparer chaque mois les comptes avec les relevés de la banque (état de rapprochement bancaire, ERB)."
           ]
         }
       ]
